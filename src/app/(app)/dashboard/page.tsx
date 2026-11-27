@@ -36,7 +36,7 @@ export default function DashboardPage() {
     .filter((t) => t.status !== "done" && hariSejak(t.updated_at) > n)
     .sort((a, b) => a.updated_at.localeCompare(b.updated_at));
 
-  if (!ready) return <div className="content"><Loading /></div>;
+  if (!ready) return <div className="content"><Loading kind="dashboard" /></div>;
 
   return (
     <>
@@ -59,7 +59,7 @@ export default function DashboardPage() {
               <div className="legend" aria-hidden="true">
                 {STATUS_ORDER.map((s) => (
                   <span key={s}>
-                    <i className={`b-${s}`} style={{ background: `var(--${s === "in_progress" ? "progress" : s})` }} />
+                    <i className={`b-${s}`} />
                     {STATUS_LABEL[s]}
                   </span>
                 ))}
@@ -166,8 +166,7 @@ export default function DashboardPage() {
                   max={60}
                   value={n}
                   onChange={(e) => setN(Math.max(1, Number(e.target.value) || 1))}
-                  className="in"
-                  style={{ width: 72, minHeight: 32 }}
+                  className="in in-num"
                   aria-label="Batas hari task basi"
                 />
               </label>
@@ -181,7 +180,7 @@ export default function DashboardPage() {
                       <span className="tid">{kodeTask(t.nomor)}</span> <b>{t.judul}</b>
                     </Link>
                     <DivChip d={divisi(t.divisi_id)} />
-                    <span className="days" style={{ color: "var(--warn)" }}>
+                    <span className="days tone-warn">
                       {hariSejak(t.updated_at)} hari
                     </span>
                     <span className="w-full">

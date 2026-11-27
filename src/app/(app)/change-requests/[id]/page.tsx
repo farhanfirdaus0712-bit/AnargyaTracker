@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { CrFormModal } from "@/components/CrForm";
 import { useData } from "@/components/DataProvider";
-import { CrPill, DivChip, Loading, Modal, PageHead, Person, ReviewTag, StatusPill, useToast } from "@/components/ui";
+import { Busy, CrPill, DivChip, EmptyState, Icon, Loading, Modal, PageHead, Person, ReviewTag, StatusPill, useToast } from "@/components/ui";
 import { PERAN_LABEL, kodeTask, pesanError, tanggal, waktuRelatif } from "@/lib/format";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { ChangeRequest, StatusCr } from "@/lib/types";
@@ -14,13 +14,23 @@ export default function CrDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { cr, ready } = useData();
   const c = cr(id);
-  if (!ready) return <div className="content"><Loading /></div>;
+  if (!ready) return <div className="content"><Loading kind="detail" /></div>;
   if (!c)
     return (
       <>
         <PageHead crumb="Change request" title="CR tidak ditemukan" />
         <div className="content">
-          <Link className="btn-link" href="/change-requests">Kembali ke daftar CR</Link>
+          <EmptyState
+            title="CR tidak ditemukan"
+            action={
+              <Link className="btn" href="/change-requests">
+                <Icon name="arrow-left" />
+                Kembali ke daftar CR
+              </Link>
+            }
+          >
+            CR ini mungkin sudah dihapus atau tautannya keliru.
+          </EmptyState>
         </div>
       </>
     );
@@ -59,7 +69,8 @@ function CrDetail({ c }: { c: ChangeRequest }) {
     <>
       <PageHead crumb="Change request" title={c.nomor_revisi}>
         <Link className="btn" href="/change-requests">
-          ← Daftar CR
+          <Icon name="arrow-left" />
+          Daftar CR
         </Link>
         <button className="btn" onClick={() => setRevisi(true)}>
           Ajukan revisi
@@ -148,7 +159,7 @@ function CrDetail({ c }: { c: ChangeRequest }) {
           </div>
 
           <div className="stack">
-            <section className="panel" style={{ borderTop: "4px solid var(--accent)" }}>
+            <section className="panel tone-top-accent">
               <div className="panel-h">
                 <h3>Keputusan</h3>
                 <span className="panel-sub">Kepala divisi atau manajer</span>
@@ -188,7 +199,7 @@ function CrDetail({ c }: { c: ChangeRequest }) {
                 ))}
             </section>
 
-            <section className="panel" style={{ borderTop: "4px solid var(--progress)" }}>
+            <section className="panel tone-top-info">
               <div className="panel-h">
                 <h3>Sudah dibaca</h3>
                 <span className="panel-sub">
@@ -196,9 +207,9 @@ function CrDetail({ c }: { c: ChangeRequest }) {
                 </span>
               </div>
               {sudahBaca ? (
-                <p className="ok-box">✓ Anda sudah membaca CR ini.</p>
+                <p className="ok-box h-ico"><Icon name="check" />Anda sudah membaca CR ini.</p>
               ) : (
-                <button className="btn" onClick={tandaiBaca} style={{ alignSelf: "flex-start" }}>
+                <button className="btn self-start" onClick={tandaiBaca}>
                   Tandai sudah dibaca
                 </button>
               )}
@@ -206,18 +217,18 @@ function CrDetail({ c }: { c: ChangeRequest }) {
                 {perluBaca.map((p) => {
                   const r = reads.find((x) => x.user_id === p.id);
                   return (
-                    <li key={p.id} style={r ? { borderColor: "var(--progress)", background: "var(--progress-soft)" } : { borderStyle: "dashed" }}>
+                    <li key={p.id} className={r ? "is-read" : "is-pending"}>
                       <Person id={p.id} />
-                      <span className="days" style={{ color: r ? "var(--progress)" : "var(--muted)" }}>
+                      <span className={`days ${r ? "tone-info" : "tone-muted"}`}>
                         {r ? `dibaca ${waktuRelatif(r.read_at)}` : "belum"}
                       </span>
                     </li>
                   );
                 })}
                 {pembacaLain.map((r) => (
-                  <li key={r.user_id} style={{ borderColor: "var(--progress)", background: "var(--progress-soft)" }}>
+                  <li key={r.user_id} className="is-read">
                     <Person id={r.user_id} />
-                    <span className="days" style={{ color: "var(--progress)" }}>
+                    <span className="days tone-info">
                       dibaca {waktuRelatif(r.read_at)}
                     </span>
                   </li>
@@ -287,7 +298,8 @@ function DecideModal({
           <button type="button" className="btn" onClick={onClose}>
             Batal
           </button>
-          <button className={`btn ${setuju ? "btn-primary" : "btn-danger"}`} disabled={busy || (!setuju && !catatan.trim())}>
+          <button className={`btn ${setuju ? "btn-primary" : "btn-danger"}`} disabled={busy || (!setuju && !catatan.trim())} aria-busy={busy}>
+            <Busy on={busy} />
             {busy ? "Menyimpan…" : setuju ? "Setujui CR" : "Tolak CR"}
           </button>
         </div>

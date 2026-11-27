@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { PERAN_LABEL, pesanError } from "@/lib/format";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { BrandMark } from "./Brand";
 import { useData } from "./DataProvider";
 import { Avatar, Modal, useToast } from "./ui";
 
@@ -49,12 +50,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="shell">
+      <a className="skip" href="#konten">
+        Lewati ke konten
+      </a>
       <aside className={`side${open ? " open" : ""}`}>
         <Link href="/board" className="brand">
-          <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <rect x="1" y="1" width="30" height="30" rx="8" stroke="#1FD39A" strokeWidth="2" />
-            <path d="M18 5 9 18h6l-2 9 10-14h-6l1-8Z" fill="#1FD39A" />
-          </svg>
+          <BrandMark width={46} />
           <div>
             <div className="brand-name">Anargya Tracker</div>
             <div className="brand-sub">EV Team · ITS</div>
@@ -104,19 +105,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <div className="me-role flex items-center gap-2" title="Status koneksi Realtime">
-            <span
-              style={{ width: 8, height: 8, borderRadius: 99, background: live ? "var(--side-glow)" : "var(--blocked)" }}
-              aria-hidden="true"
-            />
+            <span className={`live-dot${live ? " on" : ""}`} aria-hidden="true" />
             {live ? "Tersinkron realtime" : "Menyambungkan realtime…"}
           </div>
+          <ReportButton />
           <button className="btn-side" onClick={logout}>
             Keluar
           </button>
         </div>
       </aside>
-      <div className="main">{children}</div>
-      <ReportButton />
+      <main className="main" id="konten" tabIndex={-1}>
+        {children}
+      </main>
     </div>
   );
 }
@@ -141,7 +141,7 @@ function ReportButton() {
 
   return (
     <>
-      <button className="report-btn" onClick={() => setOpen(true)}>
+      <button className="btn-side" onClick={() => setOpen(true)}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <path d="M4 21V4h11l-1 4 6 0-2 7H6" />
         </svg>

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useData } from "@/components/DataProvider";
-import { PageHead, Person, useToast } from "@/components/ui";
+import { EmptyState, Loading, PageHead, Person, useToast } from "@/components/ui";
 import { JENIS_LABEL, PERAN_LABEL, pesanError, tanggal } from "@/lib/format";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { DodTemplate, Feedback, JenisTask, Peran } from "@/lib/types";
@@ -66,7 +66,7 @@ function Users() {
                 <td>
                   <Person id={p.id} />
                 </td>
-                <td className="mono" style={{ fontSize: 12 }}>
+                <td className="cell-mono">
                   {p.email}
                 </td>
                 <td>
@@ -129,6 +129,7 @@ function Divisions() {
     const { error } = await sb().update(change).eq("id", id);
     if (error) return toast(pesanError(error), true);
     await reload("divisions");
+    toast("Divisi diperbarui.");
   }
 
   async function hapus(id: string) {
@@ -149,14 +150,13 @@ function Divisions() {
           <li key={d.id}>
             <input
               type="color"
+              className="color-in"
               aria-label={`Warna ${d.nama}`}
               defaultValue={d.warna}
               onBlur={(e) => e.target.value.toUpperCase() !== d.warna.toUpperCase() && ubah(d.id, { warna: e.target.value.toUpperCase() })}
-              style={{ width: 34, height: 30, border: 0, background: "none", padding: 0 }}
             />
             <input
-              className="in"
-              style={{ flex: "1 1 160px", width: "auto" }}
+              className="in in-flex"
               aria-label="Nama divisi"
               defaultValue={d.nama}
               onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== d.nama && ubah(d.id, { nama: e.target.value.trim() })}
@@ -169,8 +169,8 @@ function Divisions() {
         ))}
       </ul>
       <form onSubmit={tambah} className="flex flex-wrap gap-2">
-        <input type="color" aria-label="Warna divisi baru" value={warna} onChange={(e) => setWarna(e.target.value)} style={{ width: 40, height: 40, border: 0, background: "none" }} />
-        <input className="in" style={{ flex: "1 1 160px", width: "auto" }} placeholder="Nama divisi baru" value={nama} onChange={(e) => setNama(e.target.value)} aria-label="Nama divisi baru" />
+        <input type="color" className="color-in" aria-label="Warna divisi baru" value={warna} onChange={(e) => setWarna(e.target.value)} />
+        <input className="in in-flex" placeholder="Nama divisi baru" value={nama} onChange={(e) => setNama(e.target.value)} aria-label="Nama divisi baru" />
         <button className="btn" disabled={!nama.trim()}>
           Tambah
         </button>
@@ -222,8 +222,7 @@ function Templates() {
         {list.map((r) => (
           <li key={r.id}>
             <input
-              className="in"
-              style={{ flex: "1 1 200px", width: "auto" }}
+              className="in in-flex"
               aria-label="Item checklist"
               defaultValue={r.item}
               onBlur={(e) =>
@@ -232,7 +231,7 @@ function Templates() {
                 run(supabaseBrowser().from("dod_templates").update({ item: e.target.value.trim() }).eq("id", r.id), "Item disimpan.")
               }
             />
-            <button className="btn btn-sm btn-danger" onClick={() => run(supabaseBrowser().from("dod_templates").delete().eq("id", r.id))}>
+            <button className="btn btn-sm btn-danger" onClick={() => run(supabaseBrowser().from("dod_templates").delete().eq("id", r.id), "Item dihapus.")}>
               Hapus
             </button>
           </li>
@@ -251,7 +250,7 @@ function Templates() {
           ).then(() => setBaru(""));
         }}
       >
-        <input className="in" style={{ flex: "1 1 200px", width: "auto" }} placeholder={`Item baru untuk ${JENIS_LABEL[jenis]}`} value={baru} onChange={(e) => setBaru(e.target.value)} aria-label="Item checklist baru" />
+        <input className="in in-flex" placeholder={`Item baru untuk ${JENIS_LABEL[jenis]}`} value={baru} onChange={(e) => setBaru(e.target.value)} aria-label="Item checklist baru" />
         <button className="btn" disabled={!baru.trim()}>
           Tambah
         </button>
@@ -278,8 +277,10 @@ function FeedbackList() {
         <h3>Masukan uji pengguna</h3>
         <span className="panel-sub">Dari tombol “Laporkan masalah”. Salin ke backlog Jira (SCRUM-28).</span>
       </div>
-      {!rows ? null : rows.length === 0 ? (
-        <p className="empty-line">Belum ada masukan.</p>
+      {!rows ? (
+        <Loading kind="table" />
+      ) : rows.length === 0 ? (
+        <EmptyState title="Belum ada masukan">Masukan dari tombol “Laporkan masalah” akan muncul di sini.</EmptyState>
       ) : (
         <div className="tbl-wrap">
           <table className="tbl">
@@ -294,11 +295,11 @@ function FeedbackList() {
             <tbody>
               {rows.map((f) => (
                 <tr key={f.id}>
-                  <td style={{ whiteSpace: "nowrap" }}>{tanggal(f.created_at, true)}</td>
+                  <td className="whitespace-nowrap">{tanggal(f.created_at, true)}</td>
                   <td>
                     <Person id={f.user_id} />
                   </td>
-                  <td className="mono" style={{ fontSize: 12 }}>
+                  <td className="cell-mono">
                     {f.halaman}
                   </td>
                   <td>{f.deskripsi}</td>

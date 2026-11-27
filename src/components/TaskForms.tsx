@@ -7,7 +7,10 @@ import { JENIS_LABEL, STATUS_LABEL, STATUS_ORDER, daftarKurang, kodeTask, pesanE
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { JenisTask, StatusTask, Task } from "@/lib/types";
 import { useData } from "./DataProvider";
-import { Modal, useToast } from "./ui";
+import { Busy, FieldError, Modal, useToast } from "./ui";
+
+const MSG_ALASAN = "Tulis alasan hambatan supaya divisi lain tahu apa yang ditunggu.";
+const MSG_JUDUL = "Judul wajib diisi.";
 
 /** Prasyarat yang belum Done untuk sebuah task. */
 export function usePrasyaratTerbuka(taskId: string) {
@@ -71,7 +74,8 @@ export function UpdateTaskModal({
   async function simpan(e: React.FormEvent) {
     e.preventDefault();
     if (butuhAlasan && !alasan.trim()) {
-      setErr("Tulis alasan hambatan supaya divisi lain tahu apa yang ditunggu.");
+      setErr(MSG_ALASAN);
+      document.getElementById("alasan")?.focus();
       return;
     }
     setBusy(true);
@@ -105,8 +109,8 @@ export function UpdateTaskModal({
             sendiri setelah prasyarat Done; Anda tetap bisa menambah catatan.
           </div>
         )}
-        <fieldset className="f" style={{ border: 0, padding: 0, margin: 0 }}>
-          <legend className="lbl" style={{ fontWeight: 700, fontSize: 13, marginBottom: 6 }}>
+        <fieldset className="f fs">
+          <legend className="lbl">
             1. Status
           </legend>
           <div className="seg">
@@ -148,7 +152,10 @@ export function UpdateTaskModal({
               onChange={(e) => setAlasan(e.target.value)}
               maxLength={200}
               placeholder="Apa yang ditunggu, dari siapa"
+              aria-invalid={err === MSG_ALASAN && !alasan.trim()}
+              aria-describedby={err === MSG_ALASAN ? "alasan-err" : undefined}
             />
+            {err === MSG_ALASAN && !alasan.trim() && <FieldError id="alasan-err">{MSG_ALASAN}</FieldError>}
           </div>
         )}
         {status === "done" && (
@@ -159,12 +166,13 @@ export function UpdateTaskModal({
             </Link>
           </p>
         )}
-        {err && <ErrorList msg={err} />}
+        {err && err !== MSG_ALASAN && <ErrorList msg={err} />}
         <div className="flex justify-end gap-2">
           <button type="button" className="btn" onClick={onClose}>
             Batal
           </button>
-          <button className="btn btn-primary" disabled={busy}>
+          <button className="btn btn-primary" disabled={busy} aria-busy={busy}>
+            <Busy on={busy} />
             {busy ? "Menyimpan…" : "Simpan"}
           </button>
         </div>
@@ -187,7 +195,10 @@ export function NewTaskModal({ onClose, divisiAwal }: { onClose: () => void; div
 
   async function simpan(e: React.FormEvent, buka = false) {
     e.preventDefault();
-    if (!judul.trim()) return setErr("Judul wajib diisi.");
+    if (!judul.trim()) {
+      document.getElementById("judul")?.focus();
+      return setErr(MSG_JUDUL);
+    }
     setBusy(true);
     setErr(null);
     const { data, error } = await supabaseBrowser()
@@ -216,7 +227,16 @@ export function NewTaskModal({ onClose, divisiAwal }: { onClose: () => void; div
           <label htmlFor="judul">
             Judul <span className="req">*</span>
           </label>
-          <input id="judul" className="in" value={judul} onChange={(e) => setJudul(e.target.value)} maxLength={140} />
+          <input
+            id="judul"
+            className="in"
+            value={judul}
+            onChange={(e) => setJudul(e.target.value)}
+            maxLength={140}
+            aria-invalid={err === MSG_JUDUL && !judul.trim()}
+            aria-describedby={err === MSG_JUDUL ? "judul-err" : undefined}
+          />
+          {err === MSG_JUDUL && !judul.trim() && <FieldError id="judul-err">{MSG_JUDUL}</FieldError>}
         </div>
         <div className="row2">
           <div className="f">
@@ -268,7 +288,7 @@ export function NewTaskModal({ onClose, divisiAwal }: { onClose: () => void; div
             <span className="help">Dibutuhkan untuk critical path.</span>
           </div>
         </div>
-        {err && <p className="err-box" role="alert">{err}</p>}
+        {err && err !== MSG_JUDUL && <p className="err-box" role="alert">{err}</p>}
         <div className="flex flex-wrap justify-end gap-2">
           <button type="button" className="btn" onClick={onClose}>
             Batal
@@ -276,7 +296,8 @@ export function NewTaskModal({ onClose, divisiAwal }: { onClose: () => void; div
           <button type="button" className="btn" disabled={busy} onClick={(e) => simpan(e, true)}>
             Simpan &amp; buka detail
           </button>
-          <button className="btn btn-primary" disabled={busy}>
+          <button className="btn btn-primary" disabled={busy} aria-busy={busy}>
+            <Busy on={busy} />
             {busy ? "Menyimpan…" : "Simpan"}
           </button>
         </div>

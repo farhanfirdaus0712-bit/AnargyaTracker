@@ -5,7 +5,10 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useData } from "@/components/DataProvider";
 import { ErrorList, UpdateTaskModal } from "@/components/TaskForms";
-import { CrPill, DivChip, Jenis, Loading, Modal, PageHead, Person, ReviewTag, StatusPill, useToast } from "@/components/ui";
+import { Busy, CrPill, DivChip, EmptyState, FieldError, Icon, Jenis, Loading, Modal, PageHead, Person, ReviewTag, StatusPill, useToast } from "@/components/ui";
+
+const MSG_E_JUDUL = "Judul wajib diisi.";
+const MSG_E_REV = "Reviewer tidak boleh sama dengan PIC.";
 import {
   JENIS_LABEL,
   STATUS_LABEL,
@@ -23,15 +26,23 @@ export default function TaskPage() {
   const { task, ready } = useData();
   const t = task(id);
 
-  if (!ready) return <div className="content"><Loading /></div>;
+  if (!ready) return <div className="content"><Loading kind="detail" /></div>;
   if (!t)
     return (
       <>
         <PageHead crumb="Task" title="Task tidak ditemukan" />
         <div className="content">
-          <p>
-            Task ini mungkin sudah dihapus. <Link className="btn-link" href="/board">Kembali ke board</Link>
-          </p>
+          <EmptyState
+            title="Task tidak ditemukan"
+            action={
+              <Link className="btn" href="/board">
+                <Icon name="arrow-left" />
+                Kembali ke board
+              </Link>
+            }
+          >
+            Task ini mungkin sudah dihapus atau tautannya keliru.
+          </EmptyState>
         </div>
       </>
     );
@@ -50,10 +61,15 @@ function TaskDetail({ t }: { t: Task }) {
   const canEdit = useCanEdit(t);
   const canDelete = me.peran === "manajer" || (me.peran === "kepala_divisi" && me.divisi_id === t.divisi_id);
   const [modal, setModal] = useState<"update" | "edit" | "hapus" | null>(null);
+  const [menghapus, setMenghapus] = useState(false);
 
   async function hapus() {
+    setMenghapus(true);
     const { data, error } = await supabaseBrowser().from("tasks").delete().eq("id", t.id).select("id");
-    if (error || !data?.length) return toast(error ? pesanError(error) : "Anda tidak punya akses menghapus task ini.", true);
+    if (error || !data?.length) {
+      setMenghapus(false);
+      return toast(error ? pesanError(error) : "Anda tidak punya akses menghapus task ini.", true);
+    }
     toast(`${kodeTask(t.nomor)} dihapus.`);
     router.replace("/board");
   }
@@ -62,7 +78,8 @@ function TaskDetail({ t }: { t: Task }) {
     <>
       <PageHead crumb={`Task · ${divisi(t.divisi_id)?.nama ?? ""}`} title={kodeTask(t.nomor)}>
         <Link className="btn" href="/board">
-          ← Board
+          <Icon name="arrow-left" />
+          Board
         </Link>
       </PageHead>
       <div className="content">
@@ -125,8 +142,9 @@ function TaskDetail({ t }: { t: Task }) {
               <button className="btn" onClick={() => setModal(null)}>
                 Batal
               </button>
-              <button className="btn btn-danger" onClick={hapus}>
-                Hapus task
+              <button className="btn btn-danger" onClick={hapus} disabled={menghapus} aria-busy={menghapus}>
+                <Busy on={menghapus} />
+                {menghapus ? "Menghapus…" : "Hapus task"}
               </button>
             </>
           }
@@ -147,7 +165,10 @@ function BlockedPanel({ t }: { t: Task }) {
     .filter((p): p is Task => !!p && p.status !== "done");
   return (
     <section className="panel blocked-panel" aria-labelledby="blk-h">
-      <h3 id="blk-h">⚠ Tertahan {t.blocked_manual ? "(manual)" : "(otomatis oleh prasyarat)"}</h3>
+      <h3 id="blk-h" className="h-ico">
+        <Icon name="alert" />
+        Tertahan {t.blocked_manual ? "(manual)" : "(otomatis oleh prasyarat)"}
+      </h3>
       <dl className="kv">
         <dt>Alasan</dt>
         <dd>{t.alasan_hambatan ?? "—"}</dd>
@@ -181,7 +202,7 @@ function BlockedPanel({ t }: { t: Task }) {
             <>
               <Person id={kontak.id} />
               {kontak.email && (
-                <div className="mono" style={{ fontSize: 12, fontWeight: 500 }}>
+                <div className="cell-mono">
                   {kontak.email}
                 </div>
               )}
@@ -211,9 +232,12 @@ function ReviewPanel({ t, canEdit }: { t: Task; canEdit: boolean }) {
   }
 
   return (
-    <section className="panel" style={{ borderTop: "4px solid var(--warn)" }}>
+    <section className="panel tone-top-warn">
       <div className="panel-h">
-        <h3>↻ Perlu review ulang</h3>
+        <h3 className="h-ico">
+          <Icon name="refresh" />
+          Perlu review ulang
+        </h3>
         {c && (
           <Link className="btn-link" href={`/change-requests/${c.id}`}>
             {c.nomor_revisi}
@@ -232,7 +256,7 @@ function ReviewPanel({ t, canEdit }: { t: Task; canEdit: boolean }) {
       </p>
       {canEdit && (
         <form onSubmit={selesai} className="flex flex-wrap gap-2 items-end">
-          <div className="f" style={{ flex: "1 1 260px" }}>
+          <div className="f f-grow">
             <label htmlFor="rv-note">Hasil peninjauan</label>
             <input
               id="rv-note"
@@ -461,7 +485,7 @@ function DodPanel({ t, canEdit }: { t: Task; canEdit: boolean }) {
           <table className="chk">
             <thead>
               <tr>
-                <th style={{ width: "45%" }}>Item</th>
+                <th className="col-item">Item</th>
                 <th>Tautan bukti</th>
               </tr>
             </thead>
@@ -525,7 +549,10 @@ function DodPanel({ t, canEdit }: { t: Task; canEdit: boolean }) {
         <dt>Verifikasi</dt>
         <dd>
           {t.reviewed_at ? (
-            <span style={{ color: "var(--done)" }}>✓ Diverifikasi {waktuRelatif(t.reviewed_at)}</span>
+            <span className="h-ico tone-done">
+              <Icon name="check" size={14} />
+              Diverifikasi {waktuRelatif(t.reviewed_at)}
+            </span>
           ) : (
             <span className="muted">Belum</span>
           )}
@@ -537,7 +564,7 @@ function DodPanel({ t, canEdit }: { t: Task; canEdit: boolean }) {
       ) : kurang.length > 0 ? (
         <div className="note-box">
           <b>Belum bisa Done:</b>
-          <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+          <ul className="bullets">
             {kurang.map((k) => (
               <li key={k}>{k}</li>
             ))}
@@ -548,7 +575,7 @@ function DodPanel({ t, canEdit }: { t: Task; canEdit: boolean }) {
       )}
 
       {!locked && isReviewer && !t.reviewed_at && t.reviewer_id && (
-        <button className="btn btn-primary" onClick={verifikasi} style={{ alignSelf: "flex-start" }}>
+        <button className="btn btn-primary self-start" onClick={verifikasi}>
           Verifikasi checklist sebagai reviewer
         </button>
       )}
@@ -597,14 +624,14 @@ function HistoryPanel({ t }: { t: Task }) {
             return (
               <li key={r.id}>
                 <span className="av" aria-hidden="true">
-                  {r.otomatis ? "⚙" : (p?.nama ?? "?").slice(0, 1)}
+                  {r.otomatis ? <Icon name="gear" size={14} /> : (p?.nama ?? "?").slice(0, 1)}
                 </span>
                 <div>
                   <div className="txt">
                     <b>{r.otomatis ? "Sistem" : (p?.nama ?? "—")}</b>{" "}
                     {pindah ? (
                       <>
-                        memindahkan {STATUS_LABEL[r.status_lama!]} → <b>{STATUS_LABEL[r.status_baru!]}</b>
+                        memindahkan {STATUS_LABEL[r.status_lama!]} <Icon name="arrow-right" size={12} /> <b>{STATUS_LABEL[r.status_baru!]}</b>
                       </>
                     ) : !r.status_lama && r.status_baru ? (
                       "membuat task"
@@ -673,13 +700,20 @@ function EditTaskModal({ t, onClose }: { t: Task; onClose: () => void }) {
   });
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const revSalah = err === MSG_E_REV && !!f.reviewer_id && f.reviewer_id === f.pic_id;
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF((x) => ({ ...x, [k]: e.target.value }));
 
   async function simpan(e: React.FormEvent) {
     e.preventDefault();
-    if (!f.judul.trim()) return setErr("Judul wajib diisi.");
-    if (f.reviewer_id && f.reviewer_id === f.pic_id) return setErr("Reviewer tidak boleh sama dengan PIC.");
+    if (!f.judul.trim()) {
+      document.getElementById("e-judul")?.focus();
+      return setErr(MSG_E_JUDUL);
+    }
+    if (f.reviewer_id && f.reviewer_id === f.pic_id) {
+      document.getElementById("e-rev")?.focus();
+      return setErr(MSG_E_REV);
+    }
     setBusy(true);
     setErr(null);
     const { data, error } = await supabaseBrowser()
@@ -708,7 +742,16 @@ function EditTaskModal({ t, onClose }: { t: Task; onClose: () => void }) {
       <form onSubmit={simpan} className="flex flex-col gap-4">
         <div className="f">
           <label htmlFor="e-judul">Judul</label>
-          <input id="e-judul" className="in" value={f.judul} onChange={set("judul")} maxLength={140} />
+          <input
+            id="e-judul"
+            className="in"
+            value={f.judul}
+            onChange={set("judul")}
+            maxLength={140}
+            aria-invalid={err === MSG_E_JUDUL && !f.judul.trim()}
+            aria-describedby={err === MSG_E_JUDUL ? "e-judul-err" : undefined}
+          />
+          {err === MSG_E_JUDUL && !f.judul.trim() && <FieldError id="e-judul-err">{MSG_E_JUDUL}</FieldError>}
         </div>
         <div className="f">
           <label htmlFor="e-desk">Deskripsi</label>
@@ -734,7 +777,7 @@ function EditTaskModal({ t, onClose }: { t: Task; onClose: () => void }) {
                 </option>
               ))}
             </select>
-            {f.jenis !== t.jenis && <span className="help" style={{ color: "var(--warn)" }}>Checklist DoD akan diganti template baru.</span>}
+            {f.jenis !== t.jenis && <span className="help tone-warn">Checklist DoD akan diganti template baru.</span>}
           </div>
         </div>
         <div className="row2">
@@ -751,7 +794,14 @@ function EditTaskModal({ t, onClose }: { t: Task; onClose: () => void }) {
           </div>
           <div className="f">
             <label htmlFor="e-rev">Reviewer DoD</label>
-            <select id="e-rev" className="in" value={f.reviewer_id} onChange={set("reviewer_id")}>
+            <select
+              id="e-rev"
+              className="in"
+              value={f.reviewer_id}
+              onChange={set("reviewer_id")}
+              aria-invalid={revSalah}
+              aria-describedby={revSalah ? "e-rev-err" : undefined}
+            >
               <option value="">Belum ditentukan</option>
               {profiles
                 .filter((p) => p.id !== f.pic_id)
@@ -761,6 +811,7 @@ function EditTaskModal({ t, onClose }: { t: Task; onClose: () => void }) {
                   </option>
                 ))}
             </select>
+            {revSalah && <FieldError id="e-rev-err">{MSG_E_REV}</FieldError>}
           </div>
         </div>
         <div className="row2">
@@ -773,12 +824,13 @@ function EditTaskModal({ t, onClose }: { t: Task; onClose: () => void }) {
             <input id="e-mulai" className="in" type="date" value={f.tanggal_mulai} onChange={set("tanggal_mulai")} />
           </div>
         </div>
-        {err && <p className="err-box" role="alert">{err}</p>}
+        {err && err !== MSG_E_JUDUL && err !== MSG_E_REV && <p className="err-box" role="alert">{err}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" className="btn" onClick={onClose}>
             Batal
           </button>
-          <button className="btn btn-primary" disabled={busy}>
+          <button className="btn btn-primary" disabled={busy} aria-busy={busy}>
+            <Busy on={busy} />
             {busy ? "Menyimpan…" : "Simpan"}
           </button>
         </div>
