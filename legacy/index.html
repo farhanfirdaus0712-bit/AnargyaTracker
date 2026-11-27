@@ -1,0 +1,1400 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}body{margin:0}</style>
+</head>
+<body>
+<title>Anargya Track</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: kokpit navy (sidebar) + permukaan kerja flat padat; status dikodekan warna, Blocked = pita hazard oranye-hitam ala garasi.
+   Desain dari ui-ux-pro-max: Flat Design, density 8, teal-green primer + oranye aksi, Plus Jakarta Sans + JetBrains Mono. */
+:root{
+  --bg:#EDF1F5; --surface:#FFFFFF; --surface-2:#F5F8FA; --surface-3:#E5EBF1; --ink:#0D1A2A; --ink-2:#2A3A4D; --muted:#536274; --line:#DCE3EA; --line-strong:#C2CDD8;
+  --side:#08172A; --side-2:#0D2038; --side-ink:#AFC0D3; --side-strong:#FFFFFF; --side-hover:#13294A; --side-line:#1B3354; --side-active:#123A5E; --side-glow:#1FD39A;
+  --accent:#0B7F59; --accent-hover:#086A4A; --accent-ink:#FFFFFF; --accent-soft:#DDF3EA; --accent-text:#08704E;
+  --blocked:#F76707; --blocked-deep:#C24E00; --on-blocked:#1C0A00; --blocked-ink:#8A3300; --blocked-soft:#FFEEDF; --blocked-line:#F7B98A; --hazard-dark:#1C1206;
+  --progress:#1D5FC2; --progress-soft:#E3EDFC;
+  --todo:#55657A; --todo-soft:#E8EDF3;
+  --done:#0B7F59; --done-soft:#DDF3EA;
+  --warn:#8A5B00; --warn-soft:#FFF4D6; --warn-line:#EDCD80;
+  --danger:#C42430; --danger-soft:#FDE7E9;
+  --banner:#FFF4D6; --banner-ink:#5B3C00; --banner-line:#EDCD80;
+  --d-sasis:#3567D6; --d-baterai:#C99400; --d-powertrain:#7C4DEB; --d-bodi:#0A9BB0; --d-x:#55657A;
+  --focus:#2F7DE0;
+  --shadow-sm:0 1px 2px rgb(13 26 42 / .06);
+  --shadow:0 1px 2px rgb(13 26 42 / .06), 0 4px 14px rgb(13 26 42 / .06);
+  --shadow-lg:0 24px 60px rgb(5 14 26 / .32);
+  --overlay:rgb(6 14 24 / .58);
+  --grid-line:rgb(255 255 255 / .045);
+  --f-ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,"Courier New",monospace;
+  --banner-h:34px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --t-fast:150ms; --t-med:200ms;
+  --r-sm:6px; --r:10px; --r-lg:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#08111B; --surface:#0F1B28; --surface-2:#132232; --surface-3:#1A2B3E; --ink:#E6EDF4; --ink-2:#C5D1DD; --muted:#98A8B9; --line:#213245; --line-strong:#2E4560;
+    --side:#050D17; --side-2:#091726; --side-ink:#9AAEC4; --side-strong:#FFFFFF; --side-hover:#0F2238; --side-line:#16293F; --side-active:#123354; --side-glow:#2EE3A8;
+    --accent:#28C48C; --accent-hover:#45D49F; --accent-ink:#03241A; --accent-soft:#0F3527; --accent-text:#4DD9A6;
+    --blocked:#FF7A1A; --blocked-deep:#FF9446; --on-blocked:#1C0A00; --blocked-ink:#FFBF94; --blocked-soft:#33190A; --blocked-line:#7A3A12; --hazard-dark:#140C04;
+    --progress:#78AEF5; --progress-soft:#142A45;
+    --todo:#A5B3C2; --todo-soft:#1C2B3B;
+    --done:#28C48C; --done-soft:#0F3527;
+    --warn:#F2C25C; --warn-soft:#30250B; --warn-line:#6B5217;
+    --danger:#FF7D86; --danger-soft:#3A1419;
+    --banner:#30250B; --banner-ink:#F6D78F; --banner-line:#6B5217;
+    --d-sasis:#6E98F2; --d-baterai:#F0BE3A; --d-powertrain:#A887FA; --d-bodi:#3CC6DA; --d-x:#A5B3C2;
+    --focus:#7CB5FF;
+    --shadow-sm:0 1px 2px rgb(0 0 0 / .4);
+    --shadow:0 1px 2px rgb(0 0 0 / .4), 0 4px 14px rgb(0 0 0 / .3);
+    --shadow-lg:0 24px 60px rgb(0 0 0 / .65);
+    --overlay:rgb(0 0 0 / .66);
+    --grid-line:rgb(255 255 255 / .035);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#08111B; --surface:#0F1B28; --surface-2:#132232; --surface-3:#1A2B3E; --ink:#E6EDF4; --ink-2:#C5D1DD; --muted:#98A8B9; --line:#213245; --line-strong:#2E4560;
+  --side:#050D17; --side-2:#091726; --side-ink:#9AAEC4; --side-strong:#FFFFFF; --side-hover:#0F2238; --side-line:#16293F; --side-active:#123354; --side-glow:#2EE3A8;
+  --accent:#28C48C; --accent-hover:#45D49F; --accent-ink:#03241A; --accent-soft:#0F3527; --accent-text:#4DD9A6;
+  --blocked:#FF7A1A; --blocked-deep:#FF9446; --on-blocked:#1C0A00; --blocked-ink:#FFBF94; --blocked-soft:#33190A; --blocked-line:#7A3A12; --hazard-dark:#140C04;
+  --progress:#78AEF5; --progress-soft:#142A45;
+  --todo:#A5B3C2; --todo-soft:#1C2B3B;
+  --done:#28C48C; --done-soft:#0F3527;
+  --warn:#F2C25C; --warn-soft:#30250B; --warn-line:#6B5217;
+  --danger:#FF7D86; --danger-soft:#3A1419;
+  --banner:#30250B; --banner-ink:#F6D78F; --banner-line:#6B5217;
+  --d-sasis:#6E98F2; --d-baterai:#F0BE3A; --d-powertrain:#A887FA; --d-bodi:#3CC6DA; --d-x:#A5B3C2;
+  --focus:#7CB5FF;
+  --shadow-sm:0 1px 2px rgb(0 0 0 / .4);
+  --shadow:0 1px 2px rgb(0 0 0 / .4), 0 4px 14px rgb(0 0 0 / .3);
+  --shadow-lg:0 24px 60px rgb(0 0 0 / .65);
+  --overlay:rgb(0 0 0 / .66);
+  --grid-line:rgb(255 255 255 / .035);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font:400 14px/1.5 var(--f-ui);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--banner)}
+h1,h2,h3,h4{font-family:var(--f-ui);font-weight:700;margin:0;text-wrap:balance;letter-spacing:-.015em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button,[data-act]{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.mono{font-family:var(--f-mono)}
+.muted{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Banner */
+.demo-banner{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;min-height:var(--banner-h);display:flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--banner);color:var(--banner-ink);border-bottom:1px solid var(--banner-line);font-size:12.5px;font-weight:600;text-align:center;
+  padding-block:6px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.demo-banner svg{flex:none}
+
+/* Shell */
+.shell{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:calc(100vh - var(--banner-h))}
+.side{background:
+    linear-gradient(var(--grid-line) 1px,transparent 1px) 0 0/24px 24px,
+    linear-gradient(90deg,var(--grid-line) 1px,transparent 1px) 0 0/24px 24px,
+    linear-gradient(180deg,var(--side-2),var(--side));
+  color:var(--side-ink);position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--banner-h));height:calc(100vh - var(--banner-h));
+  display:flex;flex-direction:column;padding-block:22px 18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px;gap:26px;overflow-y:auto;border-right:1px solid var(--side-line)}
+.brand{display:flex;align-items:center;gap:11px;color:var(--side-strong)}
+.brand svg{filter:drop-shadow(0 0 10px rgb(31 211 154 / .35))}
+.brand-name{font:800 19px/1 var(--f-ui);letter-spacing:-.02em}
+.brand-sub{font:500 10px/1.2 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--side-ink);margin-top:5px}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav-label{font:600 10px var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--side-ink);opacity:.7;margin:0 12px 8px}
+.nav-btn{position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:42px;padding:9px 12px;border:0;border-radius:9px;background:transparent;color:var(--side-ink);font-weight:600;font-size:13.5px;text-align:left;transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.nav-btn:hover{background:var(--side-hover);color:var(--side-strong)}
+.nav-btn[aria-current="page"]{background:var(--side-active);color:var(--side-strong)}
+.nav-btn[aria-current="page"]::before{content:"";position:absolute;left:-16px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--side-glow);box-shadow:0 0 12px var(--side-glow)}
+.nav-btn[aria-current="page"] svg{color:var(--side-glow)}
+.nav-count{margin-left:auto;min-width:22px;padding:0 7px;border-radius:999px;background:var(--blocked);color:var(--on-blocked);font:700 11px/21px var(--f-mono);text-align:center}
+.side-sprint{border:1px solid var(--side-line);background:rgb(255 255 255 / .03);border-radius:11px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.side-sprint .k{font:600 10px var(--f-mono);letter-spacing:.14em;text-transform:uppercase}
+.side-sprint .v{color:var(--side-strong);font-weight:700;font-size:15px}
+.side-sprint .bar{height:6px;border-radius:3px;background:var(--side-line);overflow:hidden}
+.side-sprint .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--side-glow))}
+.side-sprint .s{font-size:11.5px}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--side-line);padding-top:16px}
+.me{display:flex;gap:10px;align-items:center}
+.me-name{color:var(--side-strong);font-weight:700;line-height:1.25}
+.me-role{font-size:11.5px}
+.switch label{display:block;font:600 10px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.switch select{width:100%;min-height:38px;background:var(--side-hover);border:1px solid var(--side-line);color:var(--side-strong);border-radius:8px;padding:7px 8px;font-size:13px}
+.btn-side{display:flex;align-items:center;justify-content:center;gap:8px;min-height:38px;background:transparent;border:1px solid var(--side-line);color:var(--side-ink);border-radius:8px;padding:7px 10px;font-size:13px;font-weight:600;transition:all var(--t-fast) var(--ease)}
+.btn-side:hover{color:var(--side-strong);background:var(--side-hover)}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--banner-h));z-index:20;display:flex;align-items:center;gap:16px;padding-block:14px;padding-left:28px;padding-right:max(28px,env(safe-area-inset-right,0px));
+  border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px)}
+.topbar h1{font-size:22px;font-weight:800;letter-spacing:-.025em}
+.crumb{font:600 10.5px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+.top-user{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:12.5px;font-weight:600}
+.bell{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:background var(--t-fast) var(--ease)}
+.bell:hover{background:var(--surface-3)}
+.bell .badge{position:absolute;top:-6px;right:-6px;min-width:21px;height:21px;padding:0 5px;border-radius:999px;background:var(--blocked);color:var(--on-blocked);font:700 11px/17px var(--f-mono);text-align:center;border:2px solid var(--surface)}
+.bell.has svg{animation:ring 2.4s var(--ease) 1}
+@keyframes ring{0%,100%{transform:rotate(0)}8%{transform:rotate(14deg)}16%{transform:rotate(-12deg)}24%{transform:rotate(8deg)}32%{transform:rotate(0)}}
+.content{padding-block:22px 56px;padding-left:28px;padding-right:max(28px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px;min-width:0}
+
+/* Avatar (warna per divisi) */
+.av{--dc:var(--d-x);display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;
+  background:color-mix(in srgb,var(--dc) 16%,var(--surface));color:var(--ink);font:700 10px var(--f-mono);letter-spacing:.02em;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--dc) 70%,transparent)}
+.av.lg{width:38px;height:38px;font-size:12px}
+.d-sasis{--dc:var(--d-sasis)} .d-baterai{--dc:var(--d-baterai)} .d-powertrain{--dc:var(--d-powertrain)} .d-bodi{--dc:var(--d-bodi)} .d-x{--dc:var(--d-x)}
+.side .av{background:var(--side-active);color:var(--side-strong)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 15px;border-radius:9px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-weight:600;font-size:13.5px;line-height:1.2;white-space:nowrap;
+  transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.btn:hover{background:var(--surface-3)}
+.btn:active{opacity:.85}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn-danger{background:var(--surface);border-color:var(--danger);color:var(--danger)}
+.btn-danger:hover{background:var(--danger-soft)}
+.btn-blocked{background:var(--blocked);border-color:var(--blocked);color:var(--on-blocked)}
+.btn-blocked:hover{background:var(--blocked-deep);border-color:var(--blocked-deep)}
+.btn-sm{min-height:30px;padding:5px 11px;font-size:12.5px;border-radius:7px}
+.btn-link{border:0;background:none;padding:0;color:var(--progress);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* Pills & chips */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font:700 11.5px/20px var(--f-ui);letter-spacing:.01em;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-to-do{background:var(--todo-soft);color:var(--todo)}
+.st-in-progress{background:var(--progress-soft);color:var(--progress)}
+.st-in-progress::before{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.st-blocked{background:var(--blocked);color:var(--on-blocked);text-transform:uppercase;letter-spacing:.08em}
+.st-done{background:var(--done-soft);color:var(--done)}
+.cr-diajukan{background:var(--todo-soft);color:var(--todo)}
+.cr-ditinjau{background:var(--warn-soft);color:var(--warn)}
+.cr-disetujui{background:var(--done-soft);color:var(--done)}
+.cr-ditolak{background:var(--danger-soft);color:var(--danger)}
+.chip{--dc:var(--d-x);display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:6px;background:var(--surface-3);color:var(--ink-2);font-size:12px;font-weight:600;white-space:nowrap}
+.chip.d-sasis::before,.chip.d-baterai::before,.chip.d-powertrain::before,.chip.d-bodi::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--dc)}
+.type{font:700 10px/20px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;padding:0 8px;border-radius:5px;border:1px solid var(--line-strong);color:var(--muted)}
+.tid{font:700 12px var(--f-mono);color:var(--muted);letter-spacing:.02em}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.kpi{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.kpi .k{font:600 10.5px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font:800 26px/1.15 var(--f-ui);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0}
+.kpi .s{font-size:11.5px;color:var(--muted)}
+.kpi::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--kc,var(--line))}
+.kpi.k-prog{--kc:var(--progress)} .kpi.k-done{--kc:var(--done)} .kpi.k-todo{--kc:var(--todo)}
+.kpi.k-blk{background:var(--blocked-soft);border-color:var(--blocked-line)}
+.kpi.k-blk .v,.kpi.k-blk .k{color:var(--blocked-ink)}
+.kpi.k-blk::after{height:5px;background:repeating-linear-gradient(-45deg,var(--blocked) 0 8px,var(--hazard-dark) 8px 16px)}
+.meter{height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--done);border-radius:3px}
+
+/* Board */
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.tabs{display:flex;flex-wrap:wrap;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tab{--dc:var(--d-x);border:0;background:transparent;min-height:34px;padding:6px 12px;border-radius:8px;font-weight:600;font-size:13px;color:var(--muted);display:flex;gap:7px;align-items:center;transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.tab::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--dc)}
+.tab[data-div="all"]::before{background:conic-gradient(var(--d-sasis) 0 25%,var(--d-baterai) 0 50%,var(--d-powertrain) 0 75%,var(--d-bodi) 0)}
+.tab:hover{color:var(--ink);background:var(--surface-3)}
+.tab[aria-pressed="true"]{background:var(--side);color:var(--side-strong)}
+.tab .n{font:600 11px var(--f-mono);opacity:.75}
+.alert-strip{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px 12px 22px;border-radius:var(--r);background:var(--blocked-soft);border:1px solid var(--blocked-line);color:var(--blocked-ink);overflow:hidden}
+.alert-strip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:repeating-linear-gradient(-45deg,var(--blocked) 0 7px,var(--hazard-dark) 7px 14px)}
+.alert-strip strong{font-size:14px;font-weight:800;letter-spacing:.06em}
+.alert-strip .lnk{border:1px solid var(--blocked-line);background:var(--surface);color:var(--blocked-ink);border-radius:7px;min-height:30px;padding:4px 10px;font-size:12.5px;font-weight:600;transition:background var(--t-fast) var(--ease)}
+.alert-strip .lnk:hover{background:var(--blocked-soft)}
+.hint{font-size:12.5px;color:var(--muted)}
+
+.board-wrap{overflow-x:auto;padding-bottom:4px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(260px,1fr));gap:14px;align-items:start}
+.col{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px;display:flex;flex-direction:column;gap:10px;min-height:220px;transition:border-color var(--t-fast) var(--ease),background var(--t-fast) var(--ease)}
+.col.drop{border-color:var(--focus);border-style:dashed;background:var(--progress-soft)}
+.col-head{display:flex;align-items:center;gap:8px;padding:4px 4px 6px;border-bottom:1px solid var(--line)}
+.col-head h2{font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.col-head .cnt{margin-left:auto;min-width:24px;padding:0 7px;border-radius:999px;background:var(--surface-3);font:700 11.5px/22px var(--f-mono);color:var(--ink-2);text-align:center}
+.col-dot{width:10px;height:10px;border-radius:3px;background:var(--todo)}
+.col-in-progress .col-dot{background:var(--progress)}
+.col-done .col-dot{background:var(--done)}
+.col-blocked{background:var(--blocked-soft);border:2px solid var(--blocked)}
+.col-blocked .col-head{border-bottom-color:var(--blocked-line)}
+.col-blocked .col-head h2{color:var(--blocked-ink)}
+.col-blocked .col-head .cnt{background:var(--blocked);color:var(--on-blocked)}
+.col-blocked .col-dot{background:var(--blocked);box-shadow:0 0 0 3px color-mix(in srgb,var(--blocked) 30%,transparent)}
+.col.col-blocked.drop{border-color:var(--blocked)}
+.col-empty{padding:22px 10px;text-align:center;color:var(--muted);font-size:12.5px;border:1px dashed var(--line-strong);border-radius:9px}
+.col-blocked .col-empty{border-color:var(--blocked-line);color:var(--blocked-ink)}
+
+.card{--dc:var(--d-x);position:relative;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--dc);border-radius:var(--r);padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-sm);text-align:left;
+  transition:box-shadow var(--t-med) var(--ease),border-color var(--t-med) var(--ease)}
+.card:hover{box-shadow:var(--shadow);border-color:var(--line-strong);border-left-color:var(--dc)}
+.card[draggable="true"]{cursor:grab}
+.card.dragging{opacity:.4}
+.card h3{font:700 14px/1.35 var(--f-ui);letter-spacing:-.01em}
+.card-top{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.card-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.pic{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.dl{display:inline-flex;align-items:center;gap:5px;font:600 11.5px var(--f-mono);color:var(--muted)}
+.dl.late{color:var(--danger);font-weight:700}
+.dl.soon{color:var(--warn);font-weight:700}
+.dod{display:inline-flex;align-items:center;gap:6px;font:600 11px var(--f-mono);color:var(--muted)}
+.dod-bar{display:flex;gap:2px}
+.dod-bar i{width:9px;height:6px;border-radius:2px;background:var(--surface-3)}
+.dod-bar i.on{background:var(--done)}
+.upd{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding-top:8px;font-size:11.5px;color:var(--muted)}
+.card.is-blocked{border:2px solid var(--blocked);border-left-width:2px;padding-top:0;background:var(--surface);box-shadow:0 0 0 3px color-mix(in srgb,var(--blocked) 18%,transparent),var(--shadow-sm)}
+.card.is-blocked:hover{border-color:var(--blocked-deep);border-left-color:var(--blocked-deep)}
+.blk-tag{display:flex;align-items:center;margin:0 -12px;height:28px;padding:0 0 0 10px;border-radius:7px 7px 0 0;overflow:hidden;
+  background:repeating-linear-gradient(-45deg,var(--blocked) 0 10px,var(--hazard-dark) 10px 20px)}
+.blk-tag span{display:inline-flex;align-items:center;gap:6px;background:var(--blocked);color:var(--on-blocked);font:800 12px/1 var(--f-ui);letter-spacing:.16em;padding:5px 10px 5px 6px;border-radius:5px}
+.blk-box{background:var(--blocked-soft);border:1px solid var(--blocked-line);border-radius:8px;padding:8px 10px;color:var(--blocked-ink);font-size:12.5px;display:flex;flex-direction:column;gap:3px}
+.blk-box b{font-weight:700}
+.board.animate .card{animation:rise .38s var(--ease) both;animation-delay:calc(var(--i,0) * 45ms)}
+@keyframes rise{from{opacity:.0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+
+/* Detail */
+.back{display:inline-flex;align-items:center;gap:4px;min-height:32px;border:0;background:none;color:var(--muted);font-weight:600;padding:0;transition:color var(--t-fast)}
+.back:hover{color:var(--ink)}
+.detail-head{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;overflow:hidden}
+.detail-head::after{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%);pointer-events:none}
+.detail-head.is-blocked{border:2px solid var(--blocked);padding-top:38px}
+.detail-head.is-blocked::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:repeating-linear-gradient(-45deg,var(--blocked) 0 12px,var(--hazard-dark) 12px 24px)}
+.detail-head.is-blocked::after{background:radial-gradient(circle,color-mix(in srgb,var(--blocked) 16%,transparent),transparent 70%)}
+.detail-head h2{font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.03em}
+.head-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.head-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.grid-detail{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);gap:18px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:18px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.panel-h h3{font-size:16px;font-weight:800;letter-spacing:-.015em}
+.panel-sub{font-size:12.5px;color:var(--muted)}
+.blocked-panel{border:2px solid var(--blocked);background:var(--blocked-soft);color:var(--blocked-ink)}
+.blocked-panel h3{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.blocked-panel dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;margin:0}
+.blocked-panel dt{font:700 10.5px/1.9 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+.blocked-panel dd{margin:0;color:var(--ink);font-weight:500}
+.contact{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--blocked-line);border-radius:11px;padding:12px 14px;color:var(--ink)}
+.contact .em{font:500 12px var(--f-mono);color:var(--muted);word-break:break-all}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 14px;margin:0;font-size:13.5px}
+.kv dt{color:var(--muted);font-size:12.5px}
+.kv dd{margin:0;font-weight:600;min-width:0}
+.dep-group h4{font:700 10.5px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.dep-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dep{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);text-align:left;transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
+.dep:hover{background:var(--surface-2);border-color:var(--line-strong)}
+.dep .t{flex:1;min-width:0;font-weight:600;font-size:13px}
+.dep .t small{display:block;color:var(--muted);font-weight:500;font-size:11.5px}
+.dep.is-blocked{border-color:var(--blocked);background:var(--blocked-soft)}
+.dep-arrow{display:flex;align-items:center;gap:6px;font:600 10.5px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:2px 0 2px 12px}
+.empty-line{font-size:12.5px;color:var(--muted);padding:6px 0}
+.desc{color:var(--ink-2);max-width:68ch}
+.note-box{background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn);border-radius:10px;padding:11px 13px;font-size:13px}
+.note-box b{color:var(--ink)}
+.ok-box{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--done-soft);border:1px solid var(--done);color:var(--done);border-radius:10px;padding:11px 13px;font-size:13px;font-weight:600}
+
+/* Checklist */
+.chk-wrap{overflow-x:auto}
+.chk{width:100%;border-collapse:collapse;font-size:13px;min-width:660px}
+.chk th{font:700 10px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.chk th:first-child{border-radius:7px 0 0 7px}.chk th:last-child{border-radius:0 7px 7px 0}
+.chk td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.chk tr:last-child td{border-bottom:0}
+.chk tr.row-ok td{background:color-mix(in srgb,var(--done-soft) 45%,transparent)}
+.chk .item{display:flex;gap:10px;align-items:flex-start}
+.chk .item input{width:19px;height:19px;margin:1px 0 0;accent-color:var(--accent);flex:none}
+.chk .item label{font-weight:600}
+.ev-in{width:100%;min-width:190px;min-height:34px;padding:6px 9px;border:1px solid var(--line-strong);border-radius:7px;background:var(--surface);font:400 12px var(--f-mono);transition:border-color var(--t-fast)}
+.ev-in:focus{border-color:var(--focus)}
+.ev-in[aria-invalid="true"]{border-color:var(--danger)}
+.ev{display:inline-flex;align-items:center;gap:5px;font:500 11.5px var(--f-mono);color:var(--progress);word-break:break-all}
+.rv-sel{min-height:32px;padding:5px 6px;border:1px solid var(--line-strong);border-radius:7px;background:var(--surface);font-size:12.5px;max-width:170px}
+.cstat{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700}
+.cstat.ok{color:var(--done)}
+.cstat.wait{color:var(--warn)}
+.cstat.no{color:var(--muted);font-weight:500}
+.row-acts{display:flex;flex-wrap:wrap;gap:6px}
+.err{color:var(--danger);font-size:12.5px;font-weight:600}
+.err:empty{display:none}
+.err:not(:empty)::before{content:"! ";font-weight:800}
+.progress{height:10px;border-radius:5px;background:var(--surface-3);overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--done));border-radius:5px;transition:width .4s var(--ease)}
+.lock{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+
+/* Activity */
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;position:relative}
+.log li{position:relative;display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;padding:9px 0}
+.log li:not(:last-child)::before{content:"";position:absolute;left:12.5px;top:38px;bottom:-6px;width:1px;background:var(--line)}
+.log .txt{font-size:13px}
+.log .meta{font-size:11.5px;color:var(--muted)}
+.log .note{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin-top:2px}
+.log .blocker{color:var(--blocked-ink);font-weight:600}
+
+/* CR */
+.cr-list{display:flex;flex-direction:column;gap:10px}
+.cr-row{display:grid;grid-template-columns:104px minmax(0,1fr) 200px 180px;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px 18px;text-align:left;width:100%;
+  transition:box-shadow var(--t-med) var(--ease),border-color var(--t-med) var(--ease)}
+.cr-row:hover{border-color:var(--line-strong);box-shadow:var(--shadow)}
+.cr-code{display:inline-block;font:700 13.5px var(--f-mono);color:var(--ink);background:var(--surface-3);border-radius:7px;padding:4px 9px;width:max-content}
+.cr-title{font-weight:700;font-size:14.5px}
+.cr-sub{font-size:12px;color:var(--muted)}
+.col-lbl{font:700 10px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+.reads{display:flex;flex-wrap:wrap;gap:4px}
+.rd{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:6px;border:1px dashed var(--line-strong);color:var(--muted)}
+.rd.ok{border-style:solid;border-color:var(--progress);color:var(--progress);background:var(--progress-soft)}
+.stepper{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none;margin:6px 0 0;padding:0}
+.step{position:relative;padding:12px 14px;display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.step .num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--surface-3);color:var(--muted);font:700 11px var(--f-mono);margin-bottom:4px}
+.step.on{border-color:var(--accent);background:var(--accent-soft)}
+.step.on .num{background:var(--accent);color:var(--accent-ink)}
+.step.rej{border-color:var(--danger);background:var(--danger-soft)}
+.step.rej .num{background:var(--danger);color:var(--surface)}
+.step b{font-size:14px;font-weight:800}
+.step span{font-size:12px;color:var(--muted)}
+.read-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.read-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:11px 13px;border:1px dashed var(--line-strong);border-radius:10px}
+.read-row .dn{font-weight:700;min-width:150px}
+.read-row.is-read{border-style:solid;border-color:var(--progress);background:var(--progress-soft)}
+.read-row .st{font-size:12.5px}
+.decision{border-radius:11px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.decision.ok{background:var(--done-soft);color:var(--done);border:1px solid var(--done)}
+.decision.no{background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger)}
+.decision b{font-size:22px;font-weight:800;letter-spacing:.06em}
+.decision p{color:var(--ink)}
+.panel.read-panel{border-top:4px solid var(--progress)}
+.panel.dec-panel{border-top:4px solid var(--accent)}
+.panel-ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;flex:none}
+.read-panel .panel-ic{background:var(--progress-soft);color:var(--progress)}
+.dec-panel .panel-ic{background:var(--accent-soft);color:var(--accent-text)}
+.panel-title{display:flex;align-items:center;gap:10px}
+.field-block{display:flex;flex-direction:column;gap:5px}
+.field-block h4{font:700 10.5px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* Notifications */
+.notif-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.notif{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;width:100%;transition:background var(--t-fast) var(--ease)}
+.notif:hover{background:var(--surface-2)}
+.notif-list li:last-child .notif{border-bottom:0}
+.notif .dot{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--surface-3);color:var(--muted)}
+.notif.k-blocked .dot{background:var(--blocked-soft);color:var(--blocked-ink)}
+.notif.k-cr .dot{background:var(--warn-soft);color:var(--warn)}
+.notif.k-dod .dot{background:var(--done-soft);color:var(--done)}
+.notif.unread{background:color-mix(in srgb,var(--accent-soft) 40%,transparent)}
+.notif.unread .nt{font-weight:700}
+.notif.unread .when::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:8px;vertical-align:middle}
+.notif .nt{font-size:13.5px}
+.notif .when{font:500 11.5px var(--f-mono);color:var(--muted);white-space:nowrap}
+
+/* Modal */
+.overlay{position:fixed;inset:0;z-index:80;background:var(--overlay);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;
+  padding-block:calc(env(safe-area-inset-top,0px) + 48px) 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));animation:fade .18s ease-out}
+@keyframes fade{from{opacity:0}}
+.modal{width:min(640px,100%);background:var(--surface);border-radius:16px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;border:1px solid var(--line);animation:pop .22s var(--ease)}
+@keyframes pop{from{transform:translateY(14px) scale(.98);opacity:.4}}
+.modal-h{padding:18px 20px 14px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:12px}
+.modal-h h2{font-size:19px;font-weight:800}
+.modal-h .x{margin-left:auto;border:0;background:none;color:var(--muted);font-size:22px;line-height:1;width:36px;height:36px;border-radius:9px;transition:background var(--t-fast)}
+.modal-h .x:hover{background:var(--surface-3);color:var(--ink)}
+.modal-b{padding:18px 20px;display:flex;flex-direction:column;gap:16px}
+.modal-f{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;background:var(--surface-2);border-radius:0 0 16px 16px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f > label,.f > .lbl{font-weight:700;font-size:13px}
+.f .req{color:var(--danger)}
+.f .help{font-size:12px;color:var(--muted)}
+.in{width:100%;min-height:40px;padding:8px 11px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);font-size:13.5px;transition:border-color var(--t-fast),box-shadow var(--t-fast)}
+.in:focus{border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 22%,transparent);outline:none}
+textarea.in{resize:vertical;min-height:66px}
+.in[aria-invalid="true"],.chkgrp[aria-invalid="true"]{border-color:var(--danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 18%,transparent)}
+.in[readonly]{background:var(--surface-2);color:var(--muted)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg-opt{position:relative}
+.seg-opt input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg-opt span{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;text-align:center;padding:9px 6px;border:1.5px solid var(--line-strong);border-radius:10px;font-weight:700;font-size:13px;transition:all var(--t-fast) var(--ease)}
+.seg-opt span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--todo)}
+.seg-in-progress span::before{background:var(--progress)}
+.seg-done span::before{background:var(--done)}
+.seg-blocked span::before{background:var(--blocked)}
+.seg-opt:hover span{background:var(--surface-2)}
+.seg-opt input:focus-visible + span{outline:2px solid var(--focus);outline-offset:2px}
+.seg-opt input:checked + span{border-color:var(--ink);background:var(--surface-3)}
+.seg-in-progress input:checked + span{border-color:var(--progress);background:var(--progress-soft);color:var(--progress)}
+.seg-done input:checked + span{border-color:var(--done);background:var(--done-soft);color:var(--done)}
+.seg-blocked span{color:var(--blocked-ink)}
+.seg-blocked input:checked + span{border-color:var(--blocked);background:var(--blocked);color:var(--on-blocked)}
+.seg-blocked input:checked + span::before{background:var(--on-blocked)}
+.blk-fs{position:relative;border:2px solid var(--blocked);background:var(--blocked-soft);border-radius:12px;padding:20px 14px 14px;margin:0;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.blk-fs::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:repeating-linear-gradient(-45deg,var(--blocked) 0 8px,var(--hazard-dark) 8px 16px)}
+.blk-fs legend{float:left;width:100%;padding:0;font:800 12px var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--blocked-ink)}
+.warn-box{border:1px solid var(--warn-line);background:var(--warn-soft);color:var(--warn);border-radius:11px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.warn-box label{display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-weight:600}
+.warn-box input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px}
+.info-box{border:1px solid var(--line);background:var(--surface-2);border-radius:11px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.chkgrp{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line-strong);border-radius:9px;padding:8px 11px;max-height:220px;overflow-y:auto}
+.chkgrp.inline{flex-direction:row;flex-wrap:wrap;gap:6px 16px;max-height:none}
+.chkgrp label{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:4px 0}
+.chkgrp input{margin-top:3px;accent-color:var(--accent)}
+.chkgrp .grp{font:700 10px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.chkgrp .grp:first-child{margin-top:0}
+.counter{font:500 11px var(--f-mono);color:var(--muted);text-align:right}
+
+/* Toast */
+#toasts{position:fixed;z-index:90;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;flex-direction:column;gap:8px;max-width:min(420px,calc(100vw - 32px))}
+.toast{display:flex;gap:10px;align-items:flex-start;background:var(--side);color:var(--side-strong);border:1px solid var(--side-line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow-lg);font-size:13px;font-weight:500;animation:tin .22s var(--ease)}
+.toast svg{flex:none;color:var(--side-glow);margin-top:1px}
+.toast.err svg{color:var(--blocked)}
+@keyframes tin{from{transform:translateY(10px);opacity:.3}}
+
+/* Login */
+.login{min-height:calc(100vh - var(--banner-h));display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.login-brand{position:relative;overflow:hidden;background:
+    linear-gradient(var(--grid-line) 1px,transparent 1px) 0 0/28px 28px,
+    linear-gradient(90deg,var(--grid-line) 1px,transparent 1px) 0 0/28px 28px,
+    radial-gradient(120% 80% at 0% 0%,var(--side-active),transparent 60%),
+    var(--side);
+  color:var(--side-ink);padding-block:44px;padding-left:max(40px,env(safe-area-inset-left,0px));padding-right:40px;display:flex;flex-direction:column;gap:22px}
+.login-brand h1{color:var(--side-strong);font-size:46px;font-weight:800;line-height:1;letter-spacing:-.04em}
+.login-brand h1 em{font-style:normal;color:var(--side-glow)}
+.login-brand .lead{font-size:15px;max-width:44ch;line-height:1.65}
+.login-art{width:100%;max-width:440px;height:auto;color:var(--side-ink)}
+.spec{margin-top:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--side-line);border:1px solid var(--side-line);border-radius:12px;overflow:hidden}
+.spec div{background:var(--side);padding:12px 14px}
+.spec b{display:block;color:var(--side-strong);font:800 24px/1.1 var(--f-ui);font-variant-numeric:tabular-nums}
+.spec div.hot b{color:var(--blocked)}
+.spec span{font:600 9.5px var(--f-mono);letter-spacing:.12em;text-transform:uppercase}
+.login-pick{padding-block:44px;padding-left:40px;padding-right:max(40px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px;max-width:860px}
+.login-pick h2{font-size:28px;font-weight:800;letter-spacing:-.03em}
+.role-group{display:flex;flex-direction:column;gap:9px}
+.role-group h3{display:flex;align-items:center;gap:10px;font:700 10.5px var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.role-group h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.acc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px}
+.acc{display:flex;align-items:center;gap:11px;min-height:64px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:left;width:100%;transition:border-color var(--t-fast) var(--ease),box-shadow var(--t-med) var(--ease)}
+.acc:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.acc .nm{font-weight:700;line-height:1.25}
+.acc .dv{font-size:12px;color:var(--muted)}
+.acc .sc{display:inline-block;margin-top:5px;font:700 10px/18px var(--f-mono);letter-spacing:.04em;color:var(--accent-text);background:var(--accent-soft);padding:0 7px;border-radius:5px}
+.acc .go{margin-left:auto;color:var(--muted);transition:transform var(--t-fast) var(--ease),color var(--t-fast)}
+.acc:hover .go{color:var(--accent-text);transform:translateX(3px)}
+
+@media (max-width:1280px){ .kpis{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:1180px){
+  .grid-detail{grid-template-columns:minmax(0,1fr)}
+  .cr-row{grid-template-columns:96px minmax(0,1fr);row-gap:10px}
+}
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:12px;padding-right:max(16px,env(safe-area-inset-right,0px));border-right:0}
+  .nav{flex-direction:row;flex-wrap:wrap}
+  .nav-label,.side-sprint{display:none}
+  .nav-btn[aria-current="page"]::before{display:none}
+  .side-foot{margin-top:0;border-top:0;padding-top:0;flex-direction:row;flex-wrap:wrap;align-items:center;width:100%}
+  .topbar{position:static}
+  .topbar,.content{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .top-user{display:none}
+  .login{grid-template-columns:minmax(0,1fr)}
+  .login-brand,.login-pick{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px}
+  .spec{margin-top:8px}
+}
+@media (max-width:700px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .board{grid-template-columns:minmax(0,1fr)}
+  .row2{grid-template-columns:minmax(0,1fr)}
+  .seg{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stepper{grid-template-columns:minmax(0,1fr)}
+  .spec{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .detail-head h2{font-size:23px}
+  .login-brand h1{font-size:36px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<div class="demo-banner" role="note">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/></svg>
+  <span>Data contoh untuk demonstrasi — bukan data teknis terverifikasi.</span>
+</div>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Konstanta ---------- */
+const HOUR=36e5, DAY=864e5;
+const DIVS={sasis:"Sasis",baterai:"Baterai & Kelistrikan",powertrain:"Powertrain",bodi:"Bodi & Aerodinamika"};
+const DIV_KEYS=Object.keys(DIVS);
+const ROLES={ketua:"Ketua Tim / Manajer",kadiv:"Kepala Divisi",anggota:"Anggota",pejabat:"Pejabat Teknis"};
+const ROLE_ORDER=["ketua","kadiv","anggota","pejabat"];
+const STATUSES=["To Do","In Progress","Blocked","Done"];
+const TYPES=["Desain","Simulasi","Manufaktur"];
+const TEMPLATES={
+  Desain:["File CAD diunggah","Desain direview","Dicek kesesuaian antar divisi","Disetujui teknis"],
+  Simulasi:["Parameter simulasi terdokumentasi","Hasil simulasi dilampirkan","Hasil simulasi direview","Disetujui teknis"],
+  Manufaktur:["Sesuai gambar kerja","Dimensi & toleransi dicek","Foto bukti diunggah","Disetujui teknis"]
+};
+const EV_PREFIX={Desain:"cad",Simulasi:"sim",Manufaktur:"foto"};
+const SCEN={"u-dewi":"Alur 1 · task Blocked","u-bima":"Alur 2 & 4 · REV-003, DoD","u-hendra":"Alur 3 & 4 · keputusan CR"};
+
+const SPRINT_LEN=14, SPRINT_DAY=8;
+const slug=s=>String(s).toLowerCase().replace(/\s+/g,"-");
+const sot=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime();};
+const now=()=>Date.now();
+
+/* ---------- Data dummy ---------- */
+const users=[
+  {id:"u-raka",name:"Raka Pratama",role:"ketua",div:null},
+  {id:"u-sinta",name:"Sinta Maharani",role:"kadiv",div:"sasis"},
+  {id:"u-fajar",name:"Fajar Nugroho",role:"kadiv",div:"baterai"},
+  {id:"u-yoga",name:"Yoga Prasetyo",role:"kadiv",div:"powertrain"},
+  {id:"u-laras",name:"Laras Anindya",role:"kadiv",div:"bodi"},
+  {id:"u-bima",name:"Bima Aditya",role:"anggota",div:"sasis"},
+  {id:"u-dewi",name:"Dewi Lestari",role:"anggota",div:"baterai"},
+  {id:"u-galih",name:"Galih Saputra",role:"anggota",div:"powertrain"},
+  {id:"u-nadia",name:"Nadia Putri",role:"anggota",div:"bodi"},
+  {id:"u-hendra",name:"Hendra Wijaya",role:"pejabat",div:null}
+].map(u=>({...u,email:u.name.toLowerCase().replace(/\s+/g,".")+"@anargya.example"}));
+
+const S={user:null,view:{name:"board"},history:[],boardDiv:"all",users,tasks:[],crs:[],notifs:[],seq:{task:12,cr:3,n:0}};
+
+const U=id=>S.users.find(u=>u.id===id);
+const Tk=id=>S.tasks.find(t=>t.id===id);
+const CR=id=>S.crs.find(c=>c.id===id);
+const kadivOf=div=>S.users.find(u=>u.role==="kadiv"&&u.div===div);
+
+function defaultReviewers(type,div,picId){
+  const k=kadivOf(div); const lead=(k&&k.id!==picId)?k.id:"u-raka";
+  return type==="Desain"?[lead,lead,"u-raka","u-hendra"]:[lead,lead,lead,"u-hendra"];
+}
+function makeChecklist(type,div,picId,states,tid){
+  const rv=defaultReviewers(type,div,picId); const t0=now();
+  return TEMPLATES[type].map((label,i)=>{
+    const st=(states||[])[i]||"";
+    return {label,reviewerId:rv[i],checked:!!st,
+      evidence:st?`drive.example.com/dummy-${EV_PREFIX[type]}-${tid.slice(2)}${i+1}`:"",
+      checkedBy:st?picId:null,checkedAt:st?t0-(3-i)*DAY-4*HOUR:null,
+      approved:st==="approved",approvedAt:st==="approved"?t0-(3-i)*DAY:null};
+  });
+}
+function mk(id,title,div,type,picId,status,dlDays,o={}){
+  const updAgo=o.updAgo??(1*DAY), updBy=o.updBy||picId;
+  const states=o.states||(status==="Done"?["approved","approved","approved","approved"]:[]);
+  const t={id,title,div,type,picId,status,deadline:sot()+dlDays*DAY,prereqs:o.prereqs||[],blocker:null,
+    checklist:makeChecklist(type,div,picId,states,id),crId:o.crId||null,desc:o.desc||"",
+    updatedAt:now()-updAgo,updatedBy:updBy,createdAt:now()-12*DAY,log:[]};
+  t.log.push({at:t.createdAt,by:o.createdBy||kadivOf(div)?.id||"u-raka",kind:"status",text:"Task dibuat dengan status To Do."});
+  if(status!=="To Do") t.log.unshift({at:t.updatedAt-(o.note?60000:0),by:updBy,kind:"status",text:`Status diubah ke ${status}.`});
+  if(o.blocker){
+    t.blocker={...o.blocker,at:t.updatedAt,by:updBy};
+    const p=o.blocker.prereqId, c=U(o.blocker.contactId);
+    t.log.unshift({at:t.updatedAt,by:updBy,kind:"blocker",text:`Hambatan: ${o.blocker.reason}. Menunggu ${p}; hubungi ${c.name}.`});
+  }
+  if(o.note) t.log.unshift({at:t.updatedAt,by:updBy,kind:"note",text:o.note});
+  return t;
+}
+S.tasks=[
+  mk("T-01","Finalisasi dimensi sasis","sasis","Desain","u-bima","In Progress",3,{states:["checked"],updAgo:5*HOUR,
+    note:"Panjang dan wheelbase sudah dikunci. Lebar rangka tengah menunggu keputusan REV-003.",
+    desc:"Menetapkan dimensi akhir rangka utama (panjang, lebar, wheelbase, ground clearance) sebagai acuan bagi divisi Baterai, Powertrain, dan Bodi."}),
+  mk("T-02","Desain bracket suspensi depan","sasis","Desain","u-bima","In Progress",2,{states:["approved","approved","approved"],updAgo:26*HOUR,
+    note:"Tiga item DoD sudah disetujui. Tinggal persetujuan teknis.",
+    desc:"Bracket double wishbone kiri dan kanan untuk titik pasang suspensi depan. Material contoh: Al 6061-T6, tebal 6 mm."}),
+  mk("T-03","Simulasi kekakuan torsi rangka","sasis","Simulasi","u-sinta","To Do",9,{prereqs:["T-01"],updAgo:3*DAY,
+    desc:"Analisis FEA kekakuan torsi rangka setelah dimensi final. Target contoh: ≥ 1.500 Nm/deg."}),
+  mk("T-04","Penataan modul baterai","baterai","Desain","u-dewi","Blocked",5,{prereqs:["T-01"],states:["checked"],updAgo:2*DAY,
+    blocker:{reason:"Menunggu konfirmasi dimensi sasis",prereqId:"T-01",contactId:"u-bima"},
+    desc:"Tata letak 8 modul baterai (contoh: 24 sel/modul) di lantai rangka, termasuk jalur pendingin dan BMS."}),
+  mk("T-05","Simulasi termal pack baterai","baterai","Simulasi","u-fajar","To Do",12,{prereqs:["T-04"],updAgo:4*DAY,
+    desc:"Simulasi distribusi suhu pack pada beban kontinu. Batas contoh: suhu sel maksimum 45 °C."}),
+  mk("T-06","Perakitan harness kabel tegangan rendah","baterai","Manufaktur","u-dewi","Done",-2,{updAgo:3*DAY,
+    desc:"Harness 12 V untuk lampu, klakson, dan dashboard."}),
+  mk("T-07","Pemilihan rasio gearbox","powertrain","Simulasi","u-galih","In Progress",6,{states:["checked","checked"],updAgo:9*HOUR,
+    note:"Dua kandidat rasio (contoh 1:6,5 dan 1:7,2) sedang dibandingkan di simulasi lap.",
+    desc:"Menentukan rasio reduksi tetap berdasarkan simulasi lap lintasan uji."}),
+  mk("T-08","Fabrikasi dudukan motor","powertrain","Manufaktur","u-yoga","Blocked",-1,{prereqs:["T-07"],updAgo:30*HOUR,
+    blocker:{reason:"Posisi poros keluaran belum pasti karena rasio gearbox belum final",prereqId:"T-07",contactId:"u-galih"},
+    desc:"Fabrikasi dudukan motor dan gearbox dari plat baja, termasuk lubang baut ke rangka."}),
+  mk("T-09","Desain panel bodi samping","bodi","Desain","u-nadia","In Progress",8,{prereqs:["T-01"],updAgo:2*DAY,
+    note:"Mengerjakan bentuk luar dulu. Titik pasang ke rangka menyusul setelah dimensi sasis final.",
+    desc:"Panel samping kiri dan kanan berbahan komposit, termasuk lubang ventilasi baterai."}),
+  mk("T-10","Simulasi CFD bodi depan","bodi","Simulasi","u-laras","To Do",14,{prereqs:["T-09"],updAgo:5*DAY,
+    desc:"Simulasi aliran udara bagian depan untuk estimasi koefisien drag (Cd)."}),
+  mk("T-11","Pembuatan cetakan fiberglass nose cone","bodi","Manufaktur","u-nadia","To Do",18,{updAgo:6*DAY,
+    desc:"Cetakan negatif untuk nose cone, dua lapis fiberglass dengan gelcoat."}),
+  mk("T-12","Uji efisiensi motor di dyno","powertrain","Simulasi","u-galih","Done",-5,{updAgo:5*DAY,
+    desc:"Pengukuran kurva efisiensi motor pada 5 titik beban."})
+];
+
+S.crs=[
+  {id:"REV-001",title:"Relokasi inverter ke sisi kiri rangka",proposerId:"u-galih",createdAt:now()-14*DAY,
+   reason:"Kabel fase dari inverter ke motor terlalu panjang di posisi tengah (contoh: 1,4 m).",
+   impact:"Dudukan inverter dipindah; jalur harness tegangan tinggi disesuaikan.",
+   divisions:["sasis","baterai"],affected:["T-06"],status:"Disetujui",
+   review:{by:"u-hendra",at:now()-13*DAY},decision:{result:"Disetujui",by:"u-hendra",at:now()-12*DAY,note:"Disetujui dengan syarat jarak minimum 50 mm dari modul baterai."},
+   reads:{sasis:{by:"u-sinta",at:now()-13*DAY},baterai:{by:"u-fajar",at:now()-13*DAY}},generated:[]},
+  {id:"REV-002",title:"Penambahan sirip diffuser belakang",proposerId:"u-nadia",createdAt:now()-8*DAY,
+   reason:"Menambah downforce di bagian belakang saat menikung.",
+   impact:"Menambah bobot sekitar 1,2 kg (contoh) dan butuh titik pasang baru di rangka belakang.",
+   divisions:["sasis"],affected:["T-10"],status:"Ditolak",
+   review:{by:"u-hendra",at:now()-7*DAY},decision:{result:"Ditolak",by:"u-hendra",at:now()-6*DAY,note:"Belum ada data CFD pendukung. Ajukan ulang setelah T-10 selesai."},
+   reads:{sasis:{by:"u-bima",at:now()-7*DAY}},generated:[]},
+  {id:"REV-003",title:"Perubahan lebar sasis 20 mm",proposerId:"u-bima",createdAt:now()-2*DAY-3*HOUR,
+   reason:"Ruang untuk modul baterai kurang 14 mm (contoh) setelah jalur pendingin ditambahkan. Lebar rangka tengah diusulkan bertambah 20 mm.",
+   impact:"Penataan modul baterai dan titik pasang panel bodi samping harus disesuaikan. Estimasi bobot rangka +0,8 kg (contoh).",
+   divisions:["baterai","bodi"],affected:["T-04","T-09"],status:"Ditinjau",
+   review:{by:"u-hendra",at:now()-1*DAY},decision:null,
+   reads:{baterai:{by:"u-fajar",at:now()-20*HOUR}},generated:[]}
+];
+
+function seedNotif(text,to,link,agoMs,actor,readBy){S.notifs.push({id:"n"+(++S.seq.n),at:now()-agoMs,text,to,link,actor,readBy:readBy||[]});}
+seedNotif("Dewi Lestari menandai T-04 Penataan modul baterai sebagai Blocked. Menunggu T-01 Finalisasi dimensi sasis; Anda ditandai sebagai PIC yang perlu dihubungi.",{users:["u-bima"]},{view:"task",id:"T-04"},2*DAY,"u-dewi");
+seedNotif("T-04 Penataan modul baterai tertahan: Menunggu konfirmasi dimensi sasis.",{users:["u-fajar"]},{view:"task",id:"T-04"},2*DAY,"u-dewi",["u-fajar"]);
+seedNotif("REV-003 Perubahan lebar sasis 20 mm diajukan oleh Bima Aditya dan berdampak pada divisi Anda.",{divs:["baterai","bodi"],roles:["pejabat","ketua"]},{view:"cr",id:"REV-003"},2*DAY+3*HOUR,"u-bima");
+seedNotif("REV-003 mulai ditinjau oleh Hendra Wijaya. Keputusan belum diambil.",{divs:["baterai","bodi"],users:["u-bima"]},{view:"cr",id:"REV-003"},1*DAY,"u-hendra");
+seedNotif("Galih Saputra ditandai sebagai PIC yang perlu dihubungi untuk T-08 Fabrikasi dudukan motor.",{users:["u-galih"]},{view:"task",id:"T-08"},30*HOUR,"u-yoga");
+seedNotif("Item DoD \"Dicek kesesuaian antar divisi\" di T-02 sudah Anda setujui.",{users:["u-raka"]},{view:"task",id:"T-02"},1*DAY,"u-bima",["u-raka"]);
+S.notifs.sort((a,b)=>b.at-a.at);
+
+/* ---------- Utilitas ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const initials=n=>n.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+const first=n=>n.split(" ")[0];
+function relTime(ts){
+  const d=now()-ts;
+  if(d<60000) return "baru saja";
+  if(d<HOUR) return Math.floor(d/60000)+" menit lalu";
+  if(d<DAY) return Math.floor(d/HOUR)+" jam lalu";
+  if(d<30*DAY) return Math.floor(d/DAY)+" hari lalu";
+  return fmtDate(ts);
+}
+const fmtDate=ts=>new Date(ts).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"});
+const fmtShort=ts=>new Date(ts).toLocaleDateString("id-ID",{day:"numeric",month:"short"});
+const fmtDT=ts=>new Date(ts).toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+const isoDate=ts=>{const d=new Date(ts);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;};
+
+function deadlineInfo(t){
+  const days=Math.round((t.deadline-sot())/DAY);
+  if(t.status==="Done") return {text:"Tenggat "+fmtShort(t.deadline),cls:""};
+  if(days<0) return {text:`Lewat ${-days} hari`,cls:"late"};
+  if(days===0) return {text:"Tenggat hari ini",cls:"soon"};
+  if(days<=2) return {text:`${days} hari lagi`,cls:"soon"};
+  return {text:"Tenggat "+fmtShort(t.deadline),cls:""};
+}
+function dodState(t){
+  const total=t.checklist.length, checked=t.checklist.filter(i=>i.checked).length, approved=t.checklist.filter(i=>i.approved).length;
+  return {total,checked,approved,complete:approved===total,missing:t.checklist.filter(i=>!i.approved)};
+}
+const dependents=id=>S.tasks.filter(t=>t.prereqs.includes(id));
+const unfinishedPrereqs=t=>t.prereqs.map(Tk).filter(p=>p&&p.status!=="Done");
+function dependsOn(a,b,seen=new Set()){
+  const t=Tk(a); if(!t) return false;
+  for(const p of t.prereqs){ if(p===b) return true; if(!seen.has(p)){seen.add(p); if(dependsOn(p,b,seen)) return true;} }
+  return false;
+}
+const canEdit=t=>!!S.user&&(S.user.role==="ketua"||(S.user.div===t.div&&S.user.role!=="pejabat"));
+const canCreateTask=()=>S.user&&S.user.role!=="pejabat";
+const divLabel=u=>u.div?DIVS[u.div]:"Lintas divisi";
+const userLine=u=>`${u.name} · ${ROLES[u.role]}${u.div?", "+DIVS[u.div]:""}`;
+
+function log(t,text,kind){t.log.unshift({at:now(),by:S.user.id,kind,text});t.updatedAt=now();t.updatedBy=S.user.id;}
+function notify(text,to,link){S.notifs.unshift({id:"n"+(++S.seq.n),at:now(),text,to,link,actor:S.user.id,readBy:[]});}
+function myNotifs(){
+  const u=S.user;
+  return S.notifs.filter(n=>n.actor!==u.id&&(
+    (n.to.users||[]).includes(u.id)||(u.div&&(n.to.divs||[]).includes(u.div))||(n.to.roles||[]).includes(u.role)));
+}
+const unreadCount=()=>myNotifs().filter(n=>!n.readBy.includes(S.user.id)).length;
+
+/* ---------- Ikon ---------- */
+const ic=(p,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={
+  board:'<rect x="3" y="4" width="5" height="16" rx="1.2"/><rect x="10" y="4" width="5" height="10" rx="1.2"/><rect x="17" y="4" width="4" height="13" rx="1.2"/>',
+  cr:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/>',
+  bell:'<path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+  stop:'<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 8v5M12 16v.5"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  back:'<path d="M15 6l-6 6 6 6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  out:'<path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/>',
+  check:'<path d="M5 12l5 5 9-10"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  arrowR:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
+};
+const logo=s=>`<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M8.5 23.5L16 8l7.5 15.5" fill="none" stroke="var(--accent-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 18h6.5l-2.5 4" fill="none" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const pill=s=>`<span class="pill st-${slug(s)}">${esc(s)}</span>`;
+const crPill=s=>`<span class="pill cr-${slug(s)}">${esc(s)}</span>`;
+const av=(u,cls="")=>`<span class="av d-${u.div||"x"} ${cls}" title="${esc(u.name)}">${initials(u.name)}</span>`;
+
+/* ---------- Render ---------- */
+const app=$("#app");
+function render(){
+  if(!S.user){app.innerHTML=viewLogin();return;}
+  const v=S.view; let title="",crumb="",body="";
+  if(v.name==="board"){title="Task Board";crumb="Sprint 1";body=viewBoard();}
+  else if(v.name==="task"){const t=Tk(v.id);title=t?t.id:"Task";crumb="Detail task";body=viewTask(v.id);}
+  else if(v.name==="crs"){title="Change Request";crumb="Perubahan desain";body=viewCRs();}
+  else if(v.name==="cr"){title=v.id;crumb="Change request";body=viewCR(v.id);}
+  else if(v.name==="notifs"){title="Notifikasi";crumb="Kotak masuk";body=viewNotifs();}
+  const navName=v.name==="task"?"board":v.name==="cr"?"crs":v.name;
+  const un=unreadCount();
+  const blockedTotal=S.tasks.filter(t=>t.status==="Blocked").length;
+  const u=S.user;
+  app.innerHTML=`
+  <div class="shell">
+    <aside class="side">
+      <div class="brand">${logo(34)}<div><div class="brand-name">Anargya Track</div><div class="brand-sub">Tim Mobil Listrik</div></div></div>
+      <nav class="nav" aria-label="Navigasi utama">
+        <div class="nav-label">Menu</div>
+        <button class="nav-btn" data-act="nav" data-view="board" ${navName==="board"?'aria-current="page"':""}>${ic(I.board)} Task Board ${blockedTotal?`<span class="nav-count" title="Task Blocked">${blockedTotal}</span>`:""}</button>
+        <button class="nav-btn" data-act="nav" data-view="crs" ${navName==="crs"?'aria-current="page"':""}>${ic(I.cr)} Change Request</button>
+        <button class="nav-btn" data-act="nav" data-view="notifs" ${navName==="notifs"?'aria-current="page"':""}>${ic(I.bell)} Notifikasi ${un?`<span class="nav-count">${un}</span>`:""}</button>
+      </nav>
+      <div class="side-sprint">
+        <span class="k">Sprint 1 · berjalan</span>
+        <span class="v">Hari ${SPRINT_DAY} dari ${SPRINT_LEN}</span>
+        <div class="bar"><i style="width:${SPRINT_DAY/SPRINT_LEN*100}%"></i></div>
+        <span class="s">${fmtShort(sot()-(SPRINT_DAY-1)*DAY)} – ${fmtShort(sot()+(SPRINT_LEN-SPRINT_DAY)*DAY)} · ${S.tasks.filter(t=>t.status==="Done").length}/${S.tasks.length} task Done</span>
+      </div>
+      <div class="side-foot">
+        <div class="me">${av(u,"lg")}<div><div class="me-name">${esc(u.name)}</div><div class="me-role">${esc(ROLES[u.role])}${u.div?" · "+esc(DIVS[u.div]):""}</div></div></div>
+        <div class="switch"><label for="quick-switch">Ganti akun demo</label>
+          <select id="quick-switch">${ROLE_ORDER.map(r=>`<optgroup label="${esc(ROLES[r])}">${S.users.filter(x=>x.role===r).map(x=>`<option value="${x.id}" ${x.id===u.id?"selected":""}>${esc(x.name)}${x.div?" ("+esc(DIVS[x.div])+")":""}</option>`).join("")}</optgroup>`).join("")}</select>
+        </div>
+        <button class="btn-side" data-act="logout">${ic(I.out,16)} Keluar</button>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><div class="crumb">${esc(crumb)}</div><h1>${esc(title)}</h1></div>
+        <div class="top-actions">
+          <span class="top-user">${av(u)}${esc(first(u.name))} · ${esc(ROLES[u.role].split(" /")[0])}</span>
+          <button class="bell ${un?"has":""}" data-act="nav" data-view="notifs" aria-label="Notifikasi${un?`, ${un} belum dibaca`:""}">${ic(I.bell,20)}${un?`<span class="badge">${un}</span>`:""}</button>
+        </div>
+      </header>
+      <div class="content">${body}</div>
+    </main>
+  </div>`;
+}
+
+function carArt(){
+  const mods=[0,1,2,3].map(c=>[0,1].map(r=>`<rect x="${152+c*34}" y="${71+r*36}" width="28" height="30" rx="3" fill="currentColor" fill-opacity=".14" stroke="var(--side-glow)" stroke-width="1.2"/>`).join("")).join("");
+  return `<svg class="login-art" viewBox="0 0 440 214" fill="none" role="img" aria-label="Ilustrasi tampak atas sasis mobil listrik dengan 8 modul baterai (contoh)">
+    <text x="220" y="16" fill="var(--side-glow)" font-family="JetBrains Mono, monospace" font-size="9.5" letter-spacing="1.5" text-anchor="middle">TAMPAK ATAS · 8 MODUL BATERAI</text>
+    <rect x="70" y="48" width="300" height="110" rx="34" stroke="currentColor" stroke-opacity=".55" stroke-width="1.5"/>
+    <path d="M110 62h220M110 144h220" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="4 5"/>
+    <rect x="96" y="28" width="44" height="22" rx="6" fill="currentColor" fill-opacity=".25"/><rect x="300" y="28" width="44" height="22" rx="6" fill="currentColor" fill-opacity=".25"/>
+    <rect x="96" y="156" width="44" height="22" rx="6" fill="currentColor" fill-opacity=".25"/><rect x="300" y="156" width="44" height="22" rx="6" fill="currentColor" fill-opacity=".25"/>
+    ${mods}
+    <circle cx="112" cy="103" r="13" stroke="var(--blocked)" stroke-width="1.5"/><path d="M106 103h12M112 97v12" stroke="var(--blocked)" stroke-width="1.5"/>
+    <path d="M70 196h300" stroke="currentColor" stroke-opacity=".5"/><path d="M70 191v10M370 191v10" stroke="currentColor" stroke-opacity=".5"/>
+    <text x="220" y="210" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">L 2.900 mm (contoh)</text>
+    <path d="M396 48v110" stroke="currentColor" stroke-opacity=".5"/><path d="M391 48h10M391 158h10" stroke="currentColor" stroke-opacity=".5"/>
+    <text x="414" y="103" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="10" transform="rotate(90 414 103)" text-anchor="middle">W +20 mm · REV-003</text>
+  </svg>`;
+}
+function viewLogin(){
+  return `<div class="login">
+    <section class="login-brand">
+      <div class="brand">${logo(40)}<div><div class="brand-sub">Platform proyek agile</div></div></div>
+      <h1>Anargya <em>Track</em></h1>
+      ${carArt()}
+      <p class="lead">Satu papan kerja untuk empat divisi tim mobil listrik. Lihat pekerjaan yang tertahan, telusuri siapa yang ditunggu, dan pastikan setiap perubahan desain ditindaklanjuti.</p>
+      <div class="spec">
+        <div><b>4</b><span>Divisi</span></div>
+        <div><b>${S.tasks.length}</b><span>Task</span></div>
+        <div class="hot"><b>${S.tasks.filter(t=>t.status==="Blocked").length}</b><span>Blocked</span></div>
+        <div><b>${S.crs.length}</b><span>CR</span></div>
+      </div>
+    </section>
+    <section class="login-pick">
+      <div><h2>Masuk dengan akun demo</h2><p class="muted">Tanpa kata sandi. Pilih akun untuk melihat aplikasi sesuai perannya. Akun dapat diganti kapan saja dari sidebar.</p></div>
+      ${ROLE_ORDER.map(r=>`<div class="role-group"><h3>${esc(ROLES[r])}</h3><div class="acc-grid">
+        ${S.users.filter(u=>u.role===r).map(u=>`<button class="acc" data-act="login" data-uid="${u.id}">${av(u,"lg")}<span><span class="nm">${esc(u.name)}</span><br><span class="dv">${esc(divLabel(u))}</span>${SCEN[u.id]?`<br><span class="sc">${esc(SCEN[u.id])}</span>`:""}</span><span class="go">${ic(I.arrowR,16)}</span></button>`).join("")}
+      </div></div>`).join("")}
+    </section>
+  </div>`;
+}
+
+/* Board */
+function viewBoard(){
+  const div=S.boardDiv;
+  const list=S.tasks.filter(t=>div==="all"||t.div===div);
+  const blocked=list.filter(t=>t.status==="Blocked");
+  const tabs=[["all","Semua Divisi"],...DIV_KEYS.map(k=>[k,DIVS[k]])].map(([k,l])=>{
+    const n=S.tasks.filter(t=>k==="all"||t.div===k).length;
+    return `<button class="tab" data-act="board-div" data-div="${k}" aria-pressed="${div===k}">${esc(l)} <span class="n">${n}</span></button>`;
+  }).join("");
+  const cols=STATUSES.map(st=>{
+    const items=list.filter(t=>t.status===st).sort((a,b)=>a.deadline-b.deadline);
+    return `<section class="col col-${slug(st)}" data-status="${st}" aria-label="Kolom ${st}">
+      <div class="col-head"><span class="col-dot"></span><h2>${st}</h2><span class="cnt">${items.length}</span></div>
+      ${items.length?items.map((t,i)=>card(t,i)).join(""):`<div class="col-empty">${st==="Blocked"?"Tidak ada task yang tertahan.":"Belum ada task."}</div>`}
+    </section>`;
+  }).join("");
+  const cnt=st=>list.filter(t=>t.status===st).length;
+  const items=list.reduce((a,t)=>a+t.checklist.length,0), appr=list.reduce((a,t)=>a+dodState(t).approved,0);
+  const pct=items?Math.round(appr/items*100):0;
+  const anim=S.anim; S.anim=false;
+  return `
+    <section class="kpis" aria-label="Ringkasan task">
+      <div class="kpi k-todo"><span class="k">Total task</span><span class="v">${list.length}</span><span class="s">${esc(div==="all"?"Semua divisi":DIVS[div])}</span></div>
+      <div class="kpi k-prog"><span class="k">In Progress</span><span class="v">${cnt("In Progress")}</span><span class="s">${cnt("To Do")} masih To Do</span></div>
+      <div class="kpi k-blk"><span class="k">Blocked</span><span class="v">${cnt("Blocked")}</span><span class="s" style="color:var(--blocked-ink)">${cnt("Blocked")?"Perlu tindak lanjut":"Tidak ada hambatan"}</span></div>
+      <div class="kpi k-done"><span class="k">Done</span><span class="v">${cnt("Done")}<small> / ${list.length}</small></span><span class="s">Lolos checklist DoD</span></div>
+      <div class="kpi"><span class="k">Item DoD disetujui</span><span class="v">${pct}<small>%</small></span><div class="meter"><i style="width:${pct}%"></i></div></div>
+    </section>
+    <div class="toolbar">
+      <div class="tabs" role="group" aria-label="Filter divisi">${tabs}</div>
+      ${canCreateTask()?`<button class="btn btn-primary" data-act="new-task">${ic(I.plus,16)} Tambah task</button>`:""}
+    </div>
+    ${blocked.length?`<div class="alert-strip" role="status">${ic(I.stop,22)}<strong>${blocked.length} TASK BLOCKED</strong><span>di tampilan ini:</span>${blocked.map(t=>`<button class="lnk" data-act="open-task" data-id="${t.id}">${t.id} ${esc(t.title)}</button>`).join("")}</div>`:""}
+    <p class="hint">Pembaruan bersifat asinkron: perbarui saat ada perubahan, tidak harus setiap hari. Seret kartu antar kolom atau klik kartu untuk detail.</p>
+    <div class="board-wrap"><div class="board ${anim?"animate":""}">${cols}</div></div>`;
+}
+function card(t,idx=0){
+  const pic=U(t.picId), d=dodState(t), dl=deadlineInfo(t), ed=canEdit(t), by=U(t.updatedBy);
+  const blk=t.status==="Blocked"&&t.blocker;
+  return `<article class="card d-${t.div} ${blk?"is-blocked":""}" style="--i:${idx}" draggable="${ed}" data-id="${t.id}" data-act="open-task" tabindex="0" aria-label="${esc(t.id+" "+t.title+", "+t.status)}">
+    ${blk?`<div class="blk-tag"><span>${ic(I.stop,14)} BLOCKED</span></div>`:""}
+    <div class="card-top"><span class="tid">${t.id}</span><span class="type">${t.type}</span></div>
+    <h3>${esc(t.title)}</h3>
+    ${blk?`<div class="blk-box"><span>${esc(t.blocker.reason)}</span><span>Menunggu <b>${t.blocker.prereqId}</b> · hubungi <b>${esc(U(t.blocker.contactId).name)}</b></span></div>`:""}
+    ${t.crId?`<span class="chip">${ic(I.cr,13)} Dari ${t.crId}</span>`:""}
+    <div class="card-meta"><span class="pic">${av(pic)}${esc(pic.name)}</span><span class="chip d-${t.div}">${esc(DIVS[t.div].split(" ")[0])}</span></div>
+    <div class="card-foot"><span class="dl ${dl.cls}">${ic(I.clock,13)}${dl.text}</span><span class="dod" title="Item DoD disetujui">DoD ${d.approved}/${d.total}<span class="dod-bar">${t.checklist.map(i=>`<i class="${i.approved?"on":""}"></i>`).join("")}</span></span></div>
+    <div class="upd"><span>Diperbarui ${relTime(t.updatedAt)} · ${esc(first(by.name))}</span>${ed?`<button class="btn btn-sm" data-act="open-update" data-id="${t.id}">Perbarui</button>`:""}</div>
+  </article>`;
+}
+
+/* Detail task */
+function depItem(t,sub){
+  return `<li><button class="dep ${t.status==="Blocked"?"is-blocked":""}" data-act="open-task" data-id="${t.id}"><span class="tid">${t.id}</span><span class="t">${esc(t.title)}<small>${esc(sub)}</small></span>${pill(t.status)}</button></li>`;
+}
+function viewTask(id){
+  const t=Tk(id); if(!t) return `<p>Task tidak ditemukan.</p>`;
+  const pic=U(t.picId), d=dodState(t), dl=deadlineInfo(t), ed=canEdit(t);
+  const pre=t.prereqs.map(Tk).filter(Boolean), dep=dependents(t.id);
+  const crs=S.crs.filter(c=>c.affected.includes(t.id)||c.id===t.crId||c.generated.includes(t.id));
+  const blk=t.status==="Blocked"&&t.blocker;
+  const unf=unfinishedPrereqs(t);
+  let blockedPanel="";
+  if(blk){
+    const p=Tk(t.blocker.prereqId), c=U(t.blocker.contactId);
+    blockedPanel=`<section class="panel blocked-panel" aria-label="Detail hambatan">
+      <h3>${ic(I.stop,22)} Blocked · tertahan</h3>
+      <dl>
+        <dt>Alasan</dt><dd>${esc(t.blocker.reason)}</dd>
+        <dt>Menunggu</dt><dd><button class="btn-link" data-act="open-task" data-id="${p.id}">${p.id} ${esc(p.title)}</button> ${pill(p.status)}</dd>
+        <dt>Sejak</dt><dd>${fmtDT(t.blocker.at)} oleh ${esc(U(t.blocker.by).name)}</dd>
+      </dl>
+      <div class="contact">${av(c,"lg")}<div><div><b>Hubungi: ${esc(c.name)}</b></div><div class="muted" style="font-size:12.5px">${esc(ROLES[c.role])}${c.div?" · Divisi "+esc(DIVS[c.div]):""} · PIC ${p.id}</div><div class="em">${esc(c.email)}</div></div></div>
+    </section>`;
+  }
+  const rows=t.checklist.map((it,i)=>chkRow(t,it,i,ed)).join("");
+  const locked=t.status==="Done";
+  return `
+  <div><button class="back" data-act="back">${ic(I.back,16)} ${S.history.length?"Kembali":"Kembali ke Task Board"}</button></div>
+  <section class="detail-head ${blk?"is-blocked":""}">
+    <div class="head-row"><span class="tid">${t.id}</span>${pill(t.status)}<span class="type">${t.type}</span><span class="chip d-${t.div}">${esc(DIVS[t.div])}</span>${t.crId?`<span class="chip">${ic(I.cr,13)} Dibuat otomatis dari ${t.crId}</span>`:""}</div>
+    <h2>${esc(t.title)}</h2>
+    <div class="head-row muted" style="font-size:13px">${ic(I.clock,15)} Terakhir diperbarui ${relTime(t.updatedAt)} oleh ${esc(U(t.updatedBy).name)}</div>
+    <div class="head-actions">
+      ${ed?`<button class="btn btn-primary" data-act="open-update" data-id="${t.id}">Perbarui status / catatan</button>
+      ${t.status!=="Blocked"?`<button class="btn btn-blocked" data-act="open-update" data-id="${t.id}" data-preset="Blocked">${ic(I.stop,16)} Tandai hambatan</button>`:""}`
+      :`<span class="lock">${ic(I.lock,16)} ${S.user.role==="pejabat"?"Pejabat Teknis hanya meninjau task dan menyetujui item checklist yang ditugaskan.":"Anda hanya bisa melihat task divisi lain."}</span>`}
+    </div>
+  </section>
+  <div class="grid-detail">
+    <div class="stack">
+      ${blockedPanel}
+      ${t.status==="In Progress"&&unf.length?`<div class="note-box"><b>Perhatian:</b> task ini In Progress padahal prasyarat ${unf.map(p=>p.id).join(", ")} belum Done. Bila pekerjaan sebenarnya tertahan, ubah status ke Blocked agar terlihat oleh divisi lain.</div>`:""}
+      ${t.desc?`<section class="panel"><div class="panel-h"><h3>Deskripsi</h3></div><p class="desc">${esc(t.desc)}</p></section>`:""}
+      <section class="panel" aria-label="Checklist Definition of Done">
+        <div class="panel-h"><h3>Checklist Definition of Done · ${t.type}</h3><span class="panel-sub mono">${d.approved}/${d.total} disetujui reviewer</span></div>
+        <div class="progress" aria-hidden="true"><i style="width:${d.approved/d.total*100}%"></i></div>
+        <p class="panel-sub">Task baru bisa dipindah ke Done setelah semua item dicentang dengan tautan bukti dan disetujui reviewer yang ditunjuk.</p>
+        ${locked?`<div class="lock">${ic(I.lock,16)} Task sudah Done. Checklist dikunci.</div>`:""}
+        <div class="chk-wrap"><table class="chk">
+          <thead><tr><th>Item</th><th>Tautan bukti</th><th>Reviewer</th><th>Status</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>
+        ${!locked&&ed&&d.complete?`<div class="ok-box">${ic(I.check,18)} Semua item disetujui. Task ini sudah bisa dipindah ke Done. <button class="btn btn-primary btn-sm" data-act="quick-done" data-id="${t.id}">${ic(I.check,14)} Pindahkan ke Done</button></div>`:""}
+      </section>
+      <section class="panel"><div class="panel-h"><h3>Riwayat pembaruan</h3><span class="panel-sub">${t.log.length} catatan</span></div>
+        <ul class="log">${t.log.map(l=>{const u=U(l.by);return `<li>${av(u)}<div><div class="txt ${l.kind==="blocker"?"blocker":""}">${l.kind==="note"?`<div class="note">${esc(l.text)}</div>`:esc(l.text)}</div><div class="meta">${esc(u.name)} · ${fmtDT(l.at)}</div></div></li>`;}).join("")}</ul>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="panel"><div class="panel-h"><h3>Informasi</h3></div>
+        <dl class="kv">
+          <dt>Divisi</dt><dd>${esc(DIVS[t.div])}</dd>
+          <dt>PIC</dt><dd><span class="pic">${av(pic)}${esc(pic.name)}</span><div class="em mono muted" style="font-size:12px;word-break:break-all">${esc(pic.email)}</div></dd>
+          <dt>Jenis</dt><dd>${t.type}</dd>
+          <dt>Tenggat</dt><dd>${fmtDate(t.deadline)} <span class="dl ${dl.cls}">${dl.cls?"· "+dl.text:""}</span></dd>
+          <dt>Status</dt><dd>${pill(t.status)}</dd>
+        </dl>
+      </section>
+      <section class="panel"><div class="panel-h"><h3>Dependensi</h3></div>
+        <div class="dep-group"><h4>Menunggu:</h4>${pre.length?`<ul class="dep-list">${pre.map(p=>depItem(p,`${DIVS[p.div]} · PIC ${U(p.picId).name}`)).join("")}</ul>`:`<p class="empty-line">Tidak ada prasyarat.</p>`}</div>
+        <div class="dep-group"><h4>Ditunggu oleh:</h4>${dep.length?`<ul class="dep-list">${dep.map(p=>depItem(p,`${DIVS[p.div]} · PIC ${U(p.picId).name}`)).join("")}</ul>`:`<p class="empty-line">Belum ada task yang bergantung pada task ini.</p>`}</div>
+      </section>
+      <section class="panel"><div class="panel-h"><h3>Change request terkait</h3></div>
+        ${crs.length?`<ul class="dep-list">${crs.map(c=>`<li><button class="dep" data-act="open-cr" data-id="${c.id}"><span class="tid">${c.id}</span><span class="t">${esc(c.title)}</span>${crPill(c.status)}</button></li>`).join("")}</ul>`:`<p class="empty-line">Tidak ada.</p>`}
+      </section>
+    </div>
+  </div>`;
+}
+function chkRow(t,it,i,ed){
+  const rv=U(it.reviewerId), me=S.user, locked=t.status==="Done";
+  const cid=`chk-${t.id}-${i}`;
+  let ev;
+  if(it.checked) ev=`<span class="ev">${ic(I.link,13)}${esc(it.evidence)}</span>`;
+  else if(ed&&!locked) ev=`<input class="ev-in" id="ev-${t.id}-${i}" placeholder="drive.example.com/dummy-${EV_PREFIX[t.type]}-01" aria-label="Tautan bukti untuk ${esc(it.label)}"><div class="err" id="everr-${t.id}-${i}"></div>`;
+  else ev=`<span class="muted">Belum ada</span>`;
+  let rvCell;
+  if(ed&&!it.approved&&!locked){
+    const opts=S.users.filter(u=>(i===t.checklist.length-1?u.role==="pejabat":["kadiv","ketua","pejabat"].includes(u.role))&&u.id!==t.picId);
+    rvCell=`<select class="rv-sel" data-change="chk-reviewer" data-tid="${t.id}" data-i="${i}" aria-label="Reviewer ${esc(it.label)}">${opts.map(u=>`<option value="${u.id}" ${u.id===it.reviewerId?"selected":""}>${esc(u.name)}</option>`).join("")}</select>`;
+  } else rvCell=`<span class="pic">${av(rv)}${esc(rv.name)}</span>`;
+  let st;
+  if(it.approved) st=`<span class="cstat ok">${ic(I.check,15)} Disetujui</span><small class="muted" style="display:block;font-size:11.5px">${esc(first(rv.name))} · ${fmtShort(it.approvedAt)}</small>`;
+  else if(it.checked){
+    st=`<span class="cstat wait">${ic(I.clock,15)} Menunggu review</span>`;
+    if(me.id===it.reviewerId&&!locked) st+=`<div class="row-acts" style="margin-top:6px"><button class="btn btn-primary btn-sm" data-act="chk-approve" data-tid="${t.id}" data-i="${i}">Setujui</button><button class="btn btn-sm" data-act="chk-return" data-tid="${t.id}" data-i="${i}">Minta revisi</button></div>`;
+  } else st=`<span class="cstat no">Belum dicentang</span>`;
+  const disabled=!ed||it.approved||locked;
+  return `<tr class="${it.approved?"row-ok":""}">
+    <td><div class="item"><input type="checkbox" id="${cid}" ${it.checked?"checked":""} ${disabled?"disabled":""} data-act="chk-toggle" data-tid="${t.id}" data-i="${i}"><label for="${cid}">${esc(it.label)}</label></div></td>
+    <td>${ev}</td><td>${rvCell}</td><td>${st}</td></tr>`;
+}
+
+/* CR */
+function viewCRs(){
+  const list=[...S.crs].sort((a,b)=>b.createdAt-a.createdAt);
+  return `<div class="toolbar"><p class="hint" style="max-width:70ch">"Sudah dibaca" hanya menandakan divisi terdampak mengetahui isi perubahan. Keputusan resmi diberikan oleh Pejabat Teknis.</p>
+    <button class="btn btn-primary" data-act="new-cr">${ic(I.plus,16)} Ajukan perubahan</button></div>
+  <div class="cr-list">${list.map(c=>{
+    const p=U(c.proposerId), nr=c.divisions.filter(d=>c.reads[d]).length;
+    return `<button class="cr-row" data-act="open-cr" data-id="${c.id}">
+      <span class="cr-code">${c.id}</span>
+      <span style="min-width:0"><span class="cr-title">${esc(c.title)}</span><br><span class="cr-sub">Diajukan ${esc(p.name)} (${esc(DIVS[p.div]||"")}) · ${fmtDate(c.createdAt)}</span></span>
+      <span><span class="col-lbl">Dibaca ${nr}/${c.divisions.length} divisi</span><span class="reads">${c.divisions.map(d=>`<span class="rd ${c.reads[d]?"ok":""}">${c.reads[d]?ic(I.check,12):""}${esc(DIVS[d].split(" ")[0])}</span>`).join("")}</span></span>
+      <span><span class="col-lbl">Keputusan</span>${crPill(c.status)}${c.decision?`<span class="cr-sub" style="display:block">${esc(first(U(c.decision.by).name))} · ${fmtShort(c.decision.at)}</span>`:""}</span>
+    </button>`;}).join("")}</div>`;
+}
+function viewCR(id){
+  const c=CR(id); if(!c) return `<p>Change request tidak ditemukan.</p>`;
+  const p=U(c.proposerId), me=S.user, isPj=me.role==="pejabat";
+  const dec=c.decision;
+  const steps=`<ol class="stepper">
+    <li class="step on"><span class="num">1</span><b>Diajukan</b><span>${esc(p.name)} · ${fmtDT(c.createdAt)}</span></li>
+    <li class="step ${c.review?"on":""}"><span class="num">2</span><b>Ditinjau</b><span>${c.review?esc(U(c.review.by).name)+" · "+fmtDT(c.review.at):"Belum ditinjau"}</span></li>
+    <li class="step ${dec?(dec.result==="Ditolak"?"rej":"on"):""}"><span class="num">3</span><b>${dec?dec.result:"Disetujui / Ditolak"}</b><span>${dec?esc(U(dec.by).name)+" · "+fmtDT(dec.at):"Menunggu keputusan"}</span></li>
+  </ol>`;
+  const reads=c.divisions.map(d=>{
+    const r=c.reads[d], mine=me.div===d&&me.role!=="pejabat";
+    return `<li class="read-row ${r?"is-read":""}"><span class="dn">${esc(DIVS[d])}</span>
+      ${r?`<span class="st">${ic(I.check,14)} Sudah dibaca oleh ${esc(U(r.by).name)} · ${fmtDT(r.at)}</span>`:`<span class="st muted">Belum dibaca</span>`}
+      ${!r&&mine?`<button class="btn btn-sm" data-act="cr-read" data-id="${c.id}" data-div="${d}">Tandai sudah dibaca</button>`:""}</li>`;
+  }).join("");
+  let decBody;
+  if(dec){
+    decBody=`<div class="decision ${dec.result==="Disetujui"?"ok":"no"}"><b>${dec.result.toUpperCase()}</b><span>oleh ${esc(U(dec.by).name)} (Pejabat Teknis) · ${fmtDT(dec.at)}</span>${dec.note?`<p>${esc(dec.note)}</p>`:""}</div>`;
+    if(c.generated.length) decBody+=`<div class="field-block"><h4>Task review ulang yang dibuat otomatis</h4><ul class="dep-list">${c.generated.map(Tk).map(t=>depItem(t,`${DIVS[t.div]} · PIC ${U(t.picId).name}`)).join("")}</ul></div>`;
+  } else if(isPj){
+    if(c.status==="Diajukan") decBody=`<p class="panel-sub">CR ini belum ditinjau. Mulai tinjau untuk memberi tahu pengusul dan divisi terdampak.</p><div><button class="btn btn-primary" data-act="cr-review" data-id="${c.id}">Mulai tinjau</button></div>`;
+    else decBody=`<div class="f"><label for="cr-note">Catatan keputusan</label><textarea class="in" id="cr-note" rows="3" placeholder="Wajib diisi bila menolak. Contoh: syarat atau alasan penolakan."></textarea><div class="err" id="err-cr-note"></div></div>
+      <p class="panel-sub">Bila disetujui, sistem membuat task "Review ulang" untuk ${c.divisions.map(d=>DIVS[d]).join(" dan ")}.</p>
+      <div class="row-acts"><button class="btn btn-primary" data-act="cr-approve" data-id="${c.id}">${ic(I.check,16)} Setujui ${c.id}</button><button class="btn btn-danger" data-act="cr-reject" data-id="${c.id}">Tolak</button></div>`;
+  } else {
+    decBody=`<div class="lock">${ic(I.lock,16)} <span>Menunggu keputusan. Hanya Pejabat Teknis (${esc(S.users.find(u=>u.role==="pejabat").name)}) yang dapat menyetujui atau menolak change request.</span></div>`;
+  }
+  return `
+  <div><button class="back" data-act="back">${ic(I.back,16)} ${S.history.length?"Kembali":"Kembali ke daftar"}</button></div>
+  <section class="detail-head">
+    <div class="head-row"><span class="cr-code">${c.id}</span>${crPill(c.status)}</div>
+    <h2>${esc(c.title)}</h2>
+    <div class="head-row muted" style="font-size:13px">${av(p)} Diusulkan oleh ${esc(p.name)}, ${esc(ROLES[p.role])} ${esc(DIVS[p.div]||"")}</div>
+    ${steps}
+  </section>
+  <div class="grid-detail">
+    <div class="stack">
+      <section class="panel">
+        <div class="field-block"><h4>Alasan</h4><p class="desc">${esc(c.reason)}</p></div>
+        <div class="field-block"><h4>Dampak</h4><p class="desc">${esc(c.impact)}</p></div>
+        <div class="field-block"><h4>Divisi terkait</h4><div class="reads">${c.divisions.map(d=>`<span class="chip d-${d}">${esc(DIVS[d])}</span>`).join("")}</div></div>
+        <div class="field-block"><h4>Task terdampak</h4><ul class="dep-list">${c.affected.map(Tk).filter(Boolean).map(t=>depItem(t,`${DIVS[t.div]} · PIC ${U(t.picId).name}`)).join("")}</ul></div>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="panel read-panel"><div class="panel-title"><span class="panel-ic">${ic(I.eye,17)}</span><h3>Konfirmasi baca</h3></div>
+        <p class="panel-sub">Per divisi. Menandakan divisi sudah mengetahui isi CR. <b>Bukan persetujuan.</b></p>
+        <ul class="read-list">${reads}</ul></section>
+      <section class="panel dec-panel"><div class="panel-title"><span class="panel-ic">${ic(I.shield,17)}</span><h3>Keputusan teknis</h3></div>
+        <p class="panel-sub">Keputusan resmi, hanya oleh Pejabat Teknis.</p>${decBody}</section>
+    </div>
+  </div>`;
+}
+
+/* Notifikasi */
+function nKind(n){return /Blocked|tertahan/.test(n.text)?"blocked":(n.link.view==="cr"||/REV-/.test(n.text))?"cr":/DoD|Done/.test(n.text)?"dod":"x";}
+function viewNotifs(){
+  const list=myNotifs();
+  if(!list.length) return `<div class="panel"><p class="muted">Belum ada notifikasi untuk akun ini. Notifikasi muncul saat task Anda ditandai Blocked, ada change request untuk divisi Anda, atau item checklist menunggu review.</p></div>`;
+  const un=list.filter(n=>!n.readBy.includes(S.user.id)).length;
+  return `<div class="toolbar"><p class="hint">${un} belum dibaca dari ${list.length} notifikasi. Notifikasi hanya tampil di aplikasi.</p>${un?`<button class="btn" data-act="notif-all">Tandai semua sudah dibaca</button>`:""}</div>
+  <ul class="notif-list">${list.map(n=>`<li><button class="notif k-${nKind(n)} ${n.readBy.includes(S.user.id)?"":"unread"}" data-act="notif-open" data-id="${n.id}"><span class="dot">${ic(nKind(n)==="blocked"?I.stop:nKind(n)==="cr"?I.cr:nKind(n)==="dod"?I.check:I.bell,17)}</span><span class="nt">${esc(n.text)}</span><span class="when">${relTime(n.at)}</span></button></li>`).join("")}</ul>`;
+}
+
+/* ---------- Navigasi ---------- */
+function go(view,push=true){ if(push) S.history.push(S.view); S.view=view; S.anim=view.name==="board"; render(); window.scrollTo(0,0); }
+function login(uid){ S.user=U(uid); S.view={name:"board"}; S.history=[]; S.boardDiv=S.user.div||"all"; S.anim=true; render(); window.scrollTo(0,0); }
+
+/* ---------- Aksi task ---------- */
+function applyUpdate(t,status,note,blocker){
+  const prev=t.status;
+  if(status!==prev) log(t,`Status: ${prev} → ${status}`,"status");
+  if(status==="Blocked"){
+    const b=t.blocker;
+    const changed=!b||b.reason!==blocker.reason||b.prereqId!==blocker.prereqId||b.contactId!==blocker.contactId;
+    if(changed){
+      t.blocker={...blocker,at:now(),by:S.user.id};
+      if(!t.prereqs.includes(blocker.prereqId)) t.prereqs.push(blocker.prereqId);
+      const p=Tk(blocker.prereqId), c=U(blocker.contactId);
+      log(t,`Hambatan: ${blocker.reason}. Menunggu ${p.id} ${p.title}; hubungi ${c.name}.`,"blocker");
+      notify(`${S.user.name} menandai ${t.id} ${t.title} sebagai Blocked. Menunggu ${p.id} ${p.title}; Anda ditandai sebagai PIC yang perlu dihubungi.`,{users:[c.id]},{view:"task",id:t.id});
+      const k=kadivOf(t.div); if(k&&k.id!==c.id) notify(`${t.id} ${t.title} tertahan: ${blocker.reason}.`,{users:[k.id]},{view:"task",id:t.id});
+    }
+  } else if(prev==="Blocked"){ t.blocker=null; log(t,"Hambatan ditandai selesai.","status"); }
+  t.status=status;
+  if(note) log(t,note,"note");
+  if(status==="Done"&&prev!=="Done"){
+    S.tasks.filter(x=>x.status==="Blocked"&&x.blocker&&x.blocker.prereqId===t.id).forEach(x=>
+      notify(`${t.id} ${t.title} sudah Done. ${x.id} ${x.title} bisa dilanjutkan; perbarui statusnya.`,{users:[x.picId]},{view:"task",id:x.id}));
+  }
+  t.updatedAt=now(); t.updatedBy=S.user.id;
+}
+function requestStatus(t,st){
+  if(t.status===st) return;
+  if(!canEdit(t)){toast("Anda tidak punya akses mengubah task divisi lain.","err");return;}
+  if(st==="Blocked") return openUpdate(t.id,"Blocked");
+  if(st==="In Progress"&&unfinishedPrereqs(t).length) return openUpdate(t.id,"In Progress");
+  if(st==="Done"){const d=dodState(t); if(!d.complete){toast(`${t.id} belum bisa dipindah ke Done: ${d.total-d.approved} item checklist DoD belum disetujui reviewer.`,"err");return;}}
+  applyUpdate(t,st,"",null); render(); toast(`${t.id} dipindah ke ${st}.`);
+}
+
+/* ---------- Modal ---------- */
+const modalRoot=$("#modal-root"); let lastFocus=null;
+function openModal(title,sub,body,footer,onMount){
+  lastFocus=document.activeElement;
+  modalRoot.innerHTML=`<div class="overlay" data-act="modal-bg"><form class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title" novalidate>
+    <div class="modal-h"><div><div class="crumb">${esc(sub)}</div><h2 id="m-title">${esc(title)}</h2></div><button type="button" class="x" data-act="modal-close" aria-label="Tutup">×</button></div>
+    <div class="modal-b">${body}</div>
+    <div class="modal-f"><button type="button" class="btn" data-act="modal-close">Batal</button>${footer}</div></form></div>`;
+  const form=$(".modal",modalRoot);
+  onMount&&onMount(form);
+  const f=form.querySelector("input:not([type=hidden]):not([readonly]),textarea,select"); f&&f.focus();
+}
+function closeModal(){modalRoot.innerHTML=""; lastFocus&&lastFocus.isConnected&&lastFocus.focus();}
+function fieldErr(form,id,msg){const e=form.querySelector("#err-"+id); if(e) e.textContent=msg; const f=form.querySelector("#"+id); f&&f.setAttribute("aria-invalid","true");}
+function clearErrs(form){$$(".err",form).forEach(e=>e.textContent="");$$("[aria-invalid]",form).forEach(e=>e.removeAttribute("aria-invalid"));}
+function focusFirstErr(form){const f=form.querySelector("[aria-invalid=true]"); if(f){f.focus(); f.scrollIntoView({block:"center",behavior:"smooth"});}}
+
+function userOptions(sel){
+  return `<option value="">Pilih PIC</option>`+DIV_KEYS.map(d=>`<optgroup label="${esc(DIVS[d])}">${S.users.filter(u=>u.div===d).map(u=>`<option value="${u.id}" ${u.id===sel?"selected":""}>${esc(u.name)} (${esc(ROLES[u.role])})</option>`).join("")}</optgroup>`).join("")
+    +`<optgroup label="Lintas divisi">${S.users.filter(u=>!u.div).map(u=>`<option value="${u.id}" ${u.id===sel?"selected":""}>${esc(u.name)} (${esc(ROLES[u.role])})</option>`).join("")}</optgroup>`;
+}
+
+function openUpdate(id,preset){
+  const t=Tk(id); const st=preset||t.status;
+  const unf=unfinishedPrereqs(t); const d=dodState(t); const b=t.blocker||{};
+  const cands=S.tasks.filter(x=>x.id!==t.id&&x.status!=="Done");
+  const needIp=unf.length>0&&t.status!=="In Progress";
+  const body=`
+    <div class="f"><span class="lbl" id="lbl-st">Status</span>
+      <div class="seg" role="radiogroup" aria-labelledby="lbl-st">${STATUSES.map(s=>`<label class="seg-opt seg-${slug(s)}"><input type="radio" name="upd-status" value="${s}" ${s===st?"checked":""}><span>${s}</span></label>`).join("")}</div>
+    </div>
+    <div class="warn-box" id="box-ip" hidden>
+      <span><b>Prasyarat belum selesai:</b> ${unf.map(p=>`${p.id} ${esc(p.title)} (${p.status})`).join(", ")}. Status In Progress tidak boleh dipakai untuk pekerjaan yang sebenarnya tertahan.</span>
+      <label><input type="checkbox" id="upd-ip"> Saya tetap bisa mengerjakan bagian yang tidak bergantung pada prasyarat tersebut.</label>
+      <div class="err" id="err-upd-ip"></div>
+    </div>
+    <div class="info-box" id="box-done" hidden>
+      <span><b>Checklist DoD:</b> ${d.approved}/${d.total} item disetujui reviewer.</span>
+      ${d.complete?`<span style="color:var(--done);font-weight:600">Semua item sudah disetujui. Task siap Done.</span>`:`<span>Belum disetujui: ${d.missing.map(i=>esc(i.label)).join(", ")}.</span>`}
+      <div class="err" id="err-upd-done"></div>
+    </div>
+    <fieldset class="blk-fs" id="box-blk" hidden>
+      <legend>Detail hambatan · wajib diisi</legend>
+      <div class="f"><label for="upd-reason">Alasan tertahan <span class="req">*</span></label>
+        <textarea class="in" id="upd-reason" rows="2" maxlength="200" placeholder="Contoh: Menunggu konfirmasi dimensi sasis">${esc(b.reason||"")}</textarea><div class="err" id="err-upd-reason"></div></div>
+      <div class="row2">
+        <div class="f"><label for="upd-prereq">Task prasyarat <span class="req">*</span></label>
+          <select class="in" id="upd-prereq"><option value="">Pilih task yang ditunggu</option>${DIV_KEYS.map(dv=>{const xs=cands.filter(x=>x.div===dv);return xs.length?`<optgroup label="${esc(DIVS[dv])}">${xs.map(x=>`<option value="${x.id}" ${x.id===b.prereqId?"selected":""}>${x.id} ${esc(x.title)}</option>`).join("")}</optgroup>`:"";}).join("")}</select>
+          <div class="err" id="err-upd-prereq"></div></div>
+        <div class="f"><label for="upd-contact">PIC yang perlu dihubungi <span class="req">*</span></label>
+          <select class="in" id="upd-contact">${userOptions(b.contactId)}</select><span class="help" id="contact-help">Terisi otomatis dari PIC task prasyarat.</span><div class="err" id="err-upd-contact"></div></div>
+      </div>
+    </fieldset>
+    <div class="f"><label for="upd-note">Catatan singkat <span class="help" style="font-weight:400">(opsional)</span></label>
+      <textarea class="in" id="upd-note" rows="2" maxlength="280" placeholder="Apa yang berubah sejak pembaruan terakhir?"></textarea>
+      <div class="counter" id="note-count">0/280</div><div class="err" id="err-upd-note"></div></div>
+    <p class="hint">Tidak perlu update harian. Perbarui saat status berubah, ada hambatan, atau ada catatan penting.</p>`;
+  openModal(`${t.id} · ${t.title}`,"Perbarui task",body,`<button type="submit" class="btn btn-primary">Simpan pembaruan</button>`,form=>{
+    const sync=()=>{
+      const v=form.querySelector("input[name=upd-status]:checked").value;
+      $("#box-blk",form).hidden=v!=="Blocked";
+      $("#box-ip",form).hidden=!(v==="In Progress"&&needIp);
+      $("#box-done",form).hidden=v!=="Done";
+    };
+    $$("input[name=upd-status]",form).forEach(r=>r.addEventListener("change",sync)); sync();
+    $("#upd-prereq",form).addEventListener("change",e=>{const p=Tk(e.target.value); if(p){$("#upd-contact",form).value=p.picId; $("#contact-help",form).textContent=`PIC ${p.id}: ${U(p.picId).name}. Bisa diganti bila perlu.`;}});
+    $("#upd-note",form).addEventListener("input",e=>{$("#note-count",form).textContent=e.target.value.length+"/280";});
+    form.addEventListener("submit",e=>{
+      e.preventDefault(); clearErrs(form); let ok=true; const err=(id,m)=>{fieldErr(form,id,m);ok=false;};
+      const v=form.querySelector("input[name=upd-status]:checked").value;
+      const note=$("#upd-note",form).value.trim();
+      let blocker=null;
+      if(v==="Blocked"){
+        const reason=$("#upd-reason",form).value.trim(), pre=$("#upd-prereq",form).value, con=$("#upd-contact",form).value;
+        if(!reason) err("upd-reason","Alasan tertahan wajib diisi.");
+        if(!pre) err("upd-prereq","Pilih task prasyarat yang sedang ditunggu.");
+        else if(dependsOn(pre,t.id)) err("upd-prereq",`${pre} justru menunggu task ini. Pilih prasyarat lain agar tidak terjadi ketergantungan melingkar.`);
+        if(!con) err("upd-contact","Pilih PIC yang perlu dihubungi.");
+        blocker={reason,prereqId:pre,contactId:con};
+      }
+      if(v==="In Progress"&&needIp&&!$("#upd-ip",form).checked) err("upd-ip","Centang konfirmasi ini, atau pilih Blocked bila pekerjaan memang tertahan.");
+      if(v==="Done"&&!d.complete) err("upd-done",`Belum bisa Done. Lengkapi dan minta persetujuan ${d.total-d.approved} item checklist yang tersisa di halaman detail task.`);
+      const sameBlk=v==="Blocked"&&t.blocker&&blocker&&t.blocker.reason===blocker.reason&&t.blocker.prereqId===blocker.prereqId&&t.blocker.contactId===blocker.contactId;
+      if(ok&&v===t.status&&!note&&(v!=="Blocked"||sameBlk)) err("upd-note","Belum ada perubahan. Ubah status, perbarui hambatan, atau tulis catatan singkat.");
+      if(!ok){focusFirstErr(form);return;}
+      applyUpdate(t,v,note,blocker); closeModal(); render();
+      toast(v==="Blocked"?`${t.id} ditandai Blocked. ${U(blocker.contactId).name} sudah diberi notifikasi.`:`${t.id} diperbarui.`);
+    });
+  });
+}
+
+function openNewTask(){
+  const me=S.user, lockDiv=me.role!=="ketua", div0=me.div||"sasis";
+  const body=`
+    <div class="f"><label for="nt-title">Judul task <span class="req">*</span></label><input class="in" id="nt-title" maxlength="80" placeholder="Contoh: Desain dudukan BMS"><div class="err" id="err-nt-title"></div></div>
+    <div class="row2">
+      <div class="f"><label for="nt-div">Divisi <span class="req">*</span></label><select class="in" id="nt-div" ${lockDiv?"disabled":""}>${DIV_KEYS.map(k=>`<option value="${k}" ${k===div0?"selected":""}>${esc(DIVS[k])}</option>`).join("")}</select>${lockDiv?`<span class="help">Anda hanya bisa menambah task untuk divisi sendiri.</span>`:""}</div>
+      <div class="f"><label for="nt-pic">PIC <span class="req">*</span></label><select class="in" id="nt-pic"></select><div class="err" id="err-nt-pic"></div></div>
+    </div>
+    <div class="row2">
+      <div class="f"><label for="nt-type">Jenis task <span class="req">*</span></label><select class="in" id="nt-type"><option value="">Pilih jenis</option>${TYPES.map(x=>`<option>${x}</option>`).join("")}</select><span class="help">Menentukan checklist Definition of Done.</span><div class="err" id="err-nt-type"></div></div>
+      <div class="f"><label for="nt-dl">Tenggat <span class="req">*</span></label><input class="in" type="date" id="nt-dl" value="${isoDate(sot()+7*DAY)}"><div class="err" id="err-nt-dl"></div></div>
+    </div>
+    <div class="f"><span class="lbl">Task prasyarat <span class="help" style="font-weight:400">(opsional, boleh lintas divisi)</span></span>
+      <div class="chkgrp" id="nt-pre">${DIV_KEYS.map(dv=>`<div class="grp">${esc(DIVS[dv])}</div>${S.tasks.filter(x=>x.div===dv).map(x=>`<label><input type="checkbox" value="${x.id}"> <span><span class="tid">${x.id}</span> ${esc(x.title)}</span></label>`).join("")}`).join("")}</div></div>`;
+  openModal("Tambah task","Task Board",body,`<button type="submit" class="btn btn-primary">Simpan task</button>`,form=>{
+    const fillPic=()=>{const dv=$("#nt-div",form).value; $("#nt-pic",form).innerHTML=`<option value="">Pilih PIC</option>`+S.users.filter(u=>u.div===dv).map(u=>`<option value="${u.id}" ${u.id===me.id?"selected":""}>${esc(u.name)}</option>`).join("");};
+    $("#nt-div",form).addEventListener("change",fillPic); fillPic();
+    form.addEventListener("submit",e=>{
+      e.preventDefault(); clearErrs(form); let ok=true; const err=(id,m)=>{fieldErr(form,id,m);ok=false;};
+      const title=$("#nt-title",form).value.trim(), dv=$("#nt-div",form).value, pic=$("#nt-pic",form).value, type=$("#nt-type",form).value, dl=$("#nt-dl",form).value;
+      if(!title) err("nt-title","Judul task wajib diisi.");
+      if(!pic) err("nt-pic","Pilih PIC yang bertanggung jawab.");
+      if(!type) err("nt-type","Pilih jenis task.");
+      if(!dl) err("nt-dl","Tenggat wajib diisi.");
+      else if(new Date(dl+"T00:00:00").getTime()<sot()) err("nt-dl","Tenggat tidak boleh sebelum hari ini.");
+      if(!ok){focusFirstErr(form);return;}
+      const pre=$$("#nt-pre input:checked",form).map(i=>i.value);
+      const t=createTask({title,div:dv,picId:pic,type,deadline:new Date(dl+"T00:00:00").getTime(),prereqs:pre,desc:""},"Task dibuat.");
+      if(pic!==me.id) notify(`${me.name} menugaskan ${t.id} ${t.title} kepada Anda.`,{users:[pic]},{view:"task",id:t.id});
+      closeModal(); S.boardDiv=dv==="all"?"all":(S.boardDiv==="all"?"all":dv); render(); toast(`${t.id} ditambahkan ke kolom To Do.`);
+    });
+  });
+}
+function createTask(o,logText){
+  const id="T-"+String(++S.seq.task).padStart(2,"0");
+  const t={id,status:"To Do",blocker:null,crId:null,...o,checklist:makeChecklist(o.type,o.div,o.picId,[],id),createdAt:now(),updatedAt:now(),updatedBy:S.user.id,log:[]};
+  t.log.push({at:now(),by:S.user.id,kind:"status",text:logText});
+  S.tasks.push(t); return t;
+}
+
+function openNewCR(){
+  const me=S.user, nextId="REV-"+String(S.seq.cr+1).padStart(3,"0");
+  const body=`
+    <div class="row2">
+      <div class="f"><label for="cr-id">Nomor revisi</label><input class="in mono" id="cr-id" value="${nextId}" readonly><span class="help">Dibuat otomatis.</span></div>
+      <div class="f"><label for="cr-by">Pengusul</label><input class="in" id="cr-by" value="${esc(me.name)}${me.div?" ("+esc(DIVS[me.div])+")":""}" readonly></div>
+    </div>
+    <div class="f"><label for="cr-title">Judul perubahan <span class="req">*</span></label><input class="in" id="cr-title" maxlength="90" placeholder="Contoh: Perubahan posisi titik pasang baterai"><div class="err" id="err-cr-title"></div></div>
+    <div class="f"><label for="cr-reason">Alasan <span class="req">*</span></label><textarea class="in" id="cr-reason" rows="2" placeholder="Mengapa perubahan ini diperlukan?"></textarea><div class="err" id="err-cr-reason"></div></div>
+    <div class="f"><label for="cr-impact">Dampak <span class="req">*</span></label><textarea class="in" id="cr-impact" rows="2" placeholder="Apa yang berubah bagi divisi lain: dimensi, bobot, jadwal?"></textarea><div class="err" id="err-cr-impact"></div></div>
+    <div class="f"><span class="lbl">Divisi terkait <span class="req">*</span></span><div class="chkgrp inline" id="cr-divs">${DIV_KEYS.map(k=>`<label><input type="checkbox" value="${k}"> ${esc(DIVS[k])}</label>`).join("")}</div><div class="err" id="err-cr-divs"></div></div>
+    <div class="f"><span class="lbl">Task terdampak <span class="req">*</span></span><div class="chkgrp" id="cr-tasks">${DIV_KEYS.map(dv=>`<div class="grp">${esc(DIVS[dv])}</div>${S.tasks.filter(x=>x.div===dv).map(x=>`<label><input type="checkbox" value="${x.id}"> <span><span class="tid">${x.id}</span> ${esc(x.title)}</span></label>`).join("")}`).join("")}</div><div class="err" id="err-cr-tasks"></div></div>`;
+  openModal("Ajukan change request","Perubahan desain",body,`<button type="submit" class="btn btn-primary">Ajukan ${nextId}</button>`,form=>{
+    form.addEventListener("submit",e=>{
+      e.preventDefault(); clearErrs(form); let ok=true; const err=(id,m)=>{fieldErr(form,id,m);ok=false;};
+      const title=$("#cr-title",form).value.trim(), reason=$("#cr-reason",form).value.trim(), impact=$("#cr-impact",form).value.trim();
+      const divs=$$("#cr-divs input:checked",form).map(i=>i.value), tasks=$$("#cr-tasks input:checked",form).map(i=>i.value);
+      if(!title) err("cr-title","Judul perubahan wajib diisi.");
+      if(!reason) err("cr-reason","Alasan wajib diisi.");
+      if(!impact) err("cr-impact","Dampak wajib diisi agar divisi lain bisa menilai perubahan.");
+      if(!divs.length) err("cr-divs","Pilih minimal satu divisi terkait.");
+      if(!tasks.length) err("cr-tasks","Pilih minimal satu task terdampak.");
+      if(!ok){focusFirstErr(form);return;}
+      S.seq.cr++;
+      const c={id:nextId,title,proposerId:me.id,createdAt:now(),reason,impact,divisions:divs,affected:tasks,status:"Diajukan",review:null,decision:null,reads:{},generated:[]};
+      S.crs.push(c);
+      notify(`${c.id} ${c.title} diajukan oleh ${me.name} dan menunggu tinjauan.`,{roles:["pejabat","ketua"],divs},{view:"cr",id:c.id});
+      closeModal(); go({name:"cr",id:c.id}); toast(`${c.id} diajukan. Pejabat Teknis dan divisi terkait sudah diberi notifikasi.`);
+    });
+  });
+}
+
+/* ---------- Aksi CR ---------- */
+function crApprove(c){
+  const note=($("#cr-note")?.value||"").trim();
+  c.status="Disetujui"; c.decision={result:"Disetujui",by:S.user.id,at:now(),note};
+  c.generated=c.divisions.map(dv=>{
+    const k=kadivOf(dv);
+    const t=createTask({title:`Review ulang: ${c.title} (${c.id})`,div:dv,picId:k.id,type:"Desain",deadline:sot()+3*DAY,prereqs:[],crId:c.id,
+      desc:`Dibuat otomatis setelah ${c.id} disetujui. Periksa ulang desain divisi ${DIVS[dv]} terhadap perubahan ini. Dampak: ${c.impact}`},`Task dibuat otomatis dari ${c.id} yang disetujui ${S.user.name}.`);
+    notify(`${c.id} disetujui. Task ${t.id} "Review ulang" dibuat untuk divisi ${DIVS[dv]}.`,{divs:[dv]},{view:"task",id:t.id});
+    return t.id;
+  });
+  c.affected.map(Tk).filter(Boolean).forEach(t=>{t.log.unshift({at:now(),by:S.user.id,kind:"status",text:`${c.id} disetujui. Perlu review ulang terhadap perubahan ini.`});});
+  notify(`${c.id} ${c.title} disetujui oleh ${S.user.name}.`,{users:[c.proposerId],roles:["ketua"]},{view:"cr",id:c.id});
+  render(); toast(`${c.id} disetujui. ${c.generated.length} task review ulang dibuat: ${c.generated.join(", ")}.`);
+}
+
+/* ---------- Toast ---------- */
+function toast(msg,kind){
+  const el=document.createElement("div"); el.className="toast "+(kind||""); el.innerHTML=ic(kind==="err"?I.stop:I.check,17)+`<span>${esc(msg)}</span>`;
+  $("#toasts").appendChild(el); setTimeout(()=>el.remove(),kind==="err"?6000:4200);
+}
+
+/* ---------- Event ---------- */
+const A={
+  login:el=>login(el.dataset.uid),
+  logout:()=>{S.user=null;render();},
+  nav:el=>{S.history=[];go({name:el.dataset.view},false);},
+  "board-div":el=>{S.boardDiv=el.dataset.div;S.anim=true;render();},
+  "open-task":el=>go({name:"task",id:el.dataset.id}),
+  "open-cr":el=>go({name:"cr",id:el.dataset.id}),
+  back:()=>{const v=S.history.pop(); go(v||{name:S.view.name==="cr"?"crs":"board"},false);},
+  "open-update":el=>openUpdate(el.dataset.id,el.dataset.preset),
+  "quick-done":el=>requestStatus(Tk(el.dataset.id),"Done"),
+  "new-task":()=>openNewTask(),
+  "new-cr":()=>openNewCR(),
+  "modal-close":()=>closeModal(),
+  "modal-bg":(el,e)=>{if(e.target===el) closeModal();},
+  "chk-toggle":(el,e)=>{
+    const t=Tk(el.dataset.tid), i=+el.dataset.i, it=t.checklist[i];
+    if(!canEdit(t)||it.approved){e.preventDefault();return;}
+    if(!it.checked){
+      const inp=$(`#ev-${t.id}-${i}`), er=$(`#everr-${t.id}-${i}`), v=inp?inp.value.trim():"";
+      if(!v){el.checked=false; er.textContent="Isi tautan bukti dulu sebelum mencentang item ini."; inp.setAttribute("aria-invalid","true"); inp.focus(); return;}
+      if(!/^\S+\.\S+/.test(v)){el.checked=false; er.textContent="Format tautan tidak valid. Contoh: drive.example.com/dummy-cad-01"; inp.setAttribute("aria-invalid","true"); inp.focus(); return;}
+      Object.assign(it,{checked:true,evidence:v,checkedBy:S.user.id,checkedAt:now()});
+      log(t,`Item DoD "${it.label}" dicentang dengan bukti ${v}.`,"status");
+      notify(`Item DoD "${it.label}" di ${t.id} ${t.title} menunggu persetujuan Anda.`,{users:[it.reviewerId]},{view:"task",id:t.id});
+      render(); toast(`Item dicentang. ${U(it.reviewerId).name} diminta meninjau.`);
+    } else {
+      Object.assign(it,{checked:false,evidence:"",checkedBy:null,checkedAt:null});
+      log(t,`Centang item DoD "${it.label}" dibatalkan.`,"status"); render();
+    }
+  },
+  "chk-approve":el=>{
+    const t=Tk(el.dataset.tid), it=t.checklist[+el.dataset.i];
+    if(S.user.id!==it.reviewerId){toast("Hanya reviewer yang ditunjuk yang dapat menyetujui item ini.","err");return;}
+    it.approved=true; it.approvedAt=now();
+    log(t,`Item DoD "${it.label}" disetujui.`,"status");
+    const d=dodState(t);
+    notify(d.complete?`Semua item DoD ${t.id} ${t.title} sudah disetujui. Task bisa dipindah ke Done.`:`Item DoD "${it.label}" di ${t.id} disetujui oleh ${S.user.name}.`,{users:[t.picId]},{view:"task",id:t.id});
+    render(); toast(d.complete?`Item disetujui. Semua DoD ${t.id} lengkap.`:"Item disetujui.");
+  },
+  "chk-return":el=>{
+    const t=Tk(el.dataset.tid), it=t.checklist[+el.dataset.i];
+    if(S.user.id!==it.reviewerId) return;
+    Object.assign(it,{checked:false,checkedBy:null,checkedAt:null});
+    log(t,`Reviewer meminta revisi untuk item DoD "${it.label}".`,"status");
+    notify(`${S.user.name} meminta revisi item DoD "${it.label}" di ${t.id}.`,{users:[t.picId]},{view:"task",id:t.id});
+    render(); toast("Item dikembalikan ke PIC untuk revisi.");
+  },
+  "cr-read":el=>{
+    const c=CR(el.dataset.id), dv=el.dataset.div;
+    if(S.user.div!==dv) return;
+    c.reads[dv]={by:S.user.id,at:now()};
+    notify(`Divisi ${DIVS[dv]} sudah membaca ${c.id}.`,{users:[c.proposerId]},{view:"cr",id:c.id});
+    render(); toast(`Konfirmasi baca ${DIVS[dv]} tercatat. Ini bukan persetujuan.`);
+  },
+  "cr-review":el=>{
+    const c=CR(el.dataset.id); if(S.user.role!=="pejabat") return;
+    c.status="Ditinjau"; c.review={by:S.user.id,at:now()};
+    notify(`${c.id} mulai ditinjau oleh ${S.user.name}.`,{users:[c.proposerId],divs:c.divisions},{view:"cr",id:c.id});
+    render(); toast(`${c.id} berstatus Ditinjau.`);
+  },
+  "cr-approve":el=>{const c=CR(el.dataset.id); if(S.user.role!=="pejabat"){toast("Hanya Pejabat Teknis yang dapat menyetujui.","err");return;} crApprove(c);},
+  "cr-reject":el=>{
+    const c=CR(el.dataset.id); if(S.user.role!=="pejabat") return;
+    const ta=$("#cr-note"), note=ta.value.trim();
+    if(!note){$("#err-cr-note").textContent="Tulis alasan penolakan agar pengusul tahu apa yang perlu diperbaiki."; ta.setAttribute("aria-invalid","true"); ta.focus(); return;}
+    c.status="Ditolak"; c.decision={result:"Ditolak",by:S.user.id,at:now(),note};
+    notify(`${c.id} ${c.title} ditolak oleh ${S.user.name}: ${note}`,{users:[c.proposerId],divs:c.divisions},{view:"cr",id:c.id});
+    render(); toast(`${c.id} ditolak.`);
+  },
+  "notif-open":el=>{
+    const n=S.notifs.find(x=>x.id===el.dataset.id); if(!n.readBy.includes(S.user.id)) n.readBy.push(S.user.id);
+    S.history=[{name:"notifs"}]; go({name:n.link.view,id:n.link.id},false);
+  },
+  "notif-all":()=>{myNotifs().forEach(n=>{if(!n.readBy.includes(S.user.id)) n.readBy.push(S.user.id);}); render();}
+};
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]"); if(!el) return;
+  const fn=A[el.dataset.act]; if(fn) fn(el,e);
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&modalRoot.innerHTML) closeModal();
+  if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("card")){e.preventDefault(); go({name:"task",id:e.target.dataset.id});}
+});
+document.addEventListener("change",e=>{
+  const el=e.target;
+  if(el.id==="quick-switch"){const u=U(el.value); login(el.value); toast(`Masuk sebagai ${u.name} (${ROLES[u.role]}).`); return;}
+  if(el.dataset.change==="chk-reviewer"){
+    const t=Tk(el.dataset.tid), it=t.checklist[+el.dataset.i];
+    it.reviewerId=el.value; log(t,`Reviewer item "${it.label}" diganti ke ${U(el.value).name}.`,"status");
+    if(it.checked) notify(`Item DoD "${it.label}" di ${t.id} menunggu persetujuan Anda.`,{users:[el.value]},{view:"task",id:t.id});
+    render(); toast(`Reviewer diganti ke ${U(el.value).name}.`);
+  }
+});
+/* Drag & drop */
+let dragId=null;
+document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest(".card"); if(!c) return; dragId=c.dataset.id; c.classList.add("dragging"); e.dataTransfer.effectAllowed="move"; try{e.dataTransfer.setData("text/plain",dragId);}catch(_){}});
+document.addEventListener("dragend",()=>{dragId=null; $$(".card.dragging").forEach(c=>c.classList.remove("dragging")); $$(".col.drop").forEach(c=>c.classList.remove("drop"));});
+document.addEventListener("dragover",e=>{const col=e.target.closest&&e.target.closest(".col"); if(!col||!dragId) return; e.preventDefault(); $$(".col.drop").forEach(c=>c!==col&&c.classList.remove("drop")); col.classList.add("drop");});
+document.addEventListener("drop",e=>{const col=e.target.closest&&e.target.closest(".col"); if(!col||!dragId) return; e.preventDefault(); const t=Tk(dragId); col.classList.remove("drop"); dragId=null; requestStatus(t,col.dataset.status);});
+
+render();
+})();
+</script>
+
+</body>
+</html>
