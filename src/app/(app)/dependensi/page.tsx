@@ -42,7 +42,7 @@ export default function DependensiPage() {
     <>
       <PageHead crumb="Dependensi" title="Task yang tertahan">
         <label className="sr" htmlFor="dep-div">Filter divisi</label>
-        <select id="dep-div" className="in" value={div} onChange={(e) => setDiv(e.target.value)} style={{ width: "auto" }}>
+        <select id="dep-div" className="in in-auto" value={div} onChange={(e) => setDiv(e.target.value)}>
           <option value="all">Semua divisi</option>
           {divisions.map((d) => (
             <option key={d.id} value={d.id}>
@@ -53,7 +53,7 @@ export default function DependensiPage() {
       </PageHead>
       <div className="content">
         {!ready ? (
-          <Loading />
+          <Loading kind="table" />
         ) : rows.length === 0 ? (
           <p className="ok-box">Tidak ada task yang tertahan. Semua bisa jalan.</p>
         ) : (
@@ -72,7 +72,7 @@ export default function DependensiPage() {
                       </Link>
                       <StatusPill s={t.status} />
                       <Person id={t.pic_id} empty="Belum ada PIC" />
-                      <span className="days" style={{ color: "var(--ink-2)" }}>
+                      <span className="days tone-ink">
                         ditunggu {n} task
                       </span>
                     </li>
@@ -100,7 +100,7 @@ export default function DependensiPage() {
                   <tbody>
                     {rows.map(({ t, menunggu, hari }) => (
                       <tr key={t.id}>
-                        <td style={{ minWidth: 220 }}>
+                        <td className="cell-lg">
                           <Link href={`/tasks/${t.id}`} className="hover:underline">
                             <span className="tid">{kodeTask(t.nomor)}</span> <b>{t.judul}</b>
                           </Link>
@@ -110,11 +110,11 @@ export default function DependensiPage() {
                           </div>
                           <div className="panel-sub mt-1">PIC: {profil(t.pic_id)?.nama ?? "—"}</div>
                         </td>
-                        <td style={{ minWidth: 220 }}>
+                        <td className="cell-lg">
                           {menunggu.length ? (
-                            <ul className="list-plain" style={{ gap: 4 }}>
+                            <ul className="list-plain tight">
                               {menunggu.map((p) => (
-                                <li key={p.id} style={{ padding: "6px 8px" }}>
+                                <li key={p.id}>
                                   <Link href={`/tasks/${p.id}`} className="hover:underline">
                                     <span className="tid">{kodeTask(p.nomor)}</span> {p.judul}
                                   </Link>
@@ -126,8 +126,8 @@ export default function DependensiPage() {
                             <span className="muted">— (diblokir manual)</span>
                           )}
                         </td>
-                        <td style={{ minWidth: 200 }}>{t.alasan_hambatan ?? "—"}</td>
-                        <td style={{ minWidth: 160 }}>
+                        <td className="cell-md">{t.alasan_hambatan ?? "—"}</td>
+                        <td className="cell-sm">
                           <Person id={t.kontak_hambatan_id} />
                           {profil(t.kontak_hambatan_id)?.email && (
                             <div className="mono panel-sub">{profil(t.kontak_hambatan_id)!.email}</div>

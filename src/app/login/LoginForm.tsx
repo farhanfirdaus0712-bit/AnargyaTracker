@@ -115,7 +115,8 @@ export function LoginForm() {
       )}
       {info && <p className="ok-box">{info}</p>}
 
-      <button className="btn btn-primary" disabled={busy || !email || !password}>
+      <button className="btn btn-primary" disabled={busy || !email || !password} aria-busy={busy}>
+        {busy && <span className="spin" aria-hidden="true" />}
         {busy ? "Memproses…" : mode === "masuk" ? "Masuk" : "Daftar"}
       </button>
       <button

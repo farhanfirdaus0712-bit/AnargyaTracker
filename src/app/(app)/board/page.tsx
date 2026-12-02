@@ -4,9 +4,16 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useData } from "@/components/DataProvider";
 import { NewTaskModal, UpdateTaskModal, ubahStatus } from "@/components/TaskForms";
-import { DivChip, Jenis, Loading, PageHead, Person, ReviewTag, useToast } from "@/components/ui";
+import { DivChip, Icon, Jenis, Loading, PageHead, Person, ReviewTag, useToast } from "@/components/ui";
 import { STATUS_LABEL, STATUS_ORDER, kodeTask, pesanError, waktuRelatif } from "@/lib/format";
 import type { StatusTask, Task } from "@/lib/types";
+
+const KOSONG: Record<StatusTask, string> = {
+  todo: "Belum ada task di sini. Buat lewat tombol Task baru.",
+  in_progress: "Belum ada yang dikerjakan. Seret kartu dari To do ke sini.",
+  blocked: "Tidak ada yang tertahan. Semua bisa jalan.",
+  done: "Belum ada task yang selesai.",
+};
 
 export default function BoardPage() {
   const { tasks, divisions, profiles, me, ready, divisi, profil, reload } = useData();
@@ -45,7 +52,8 @@ export default function BoardPage() {
     <>
       <PageHead crumb="Task board" title={div === "all" ? "Semua divisi" : (divisi(div)?.nama ?? "Board")}>
         <button className="btn btn-primary" onClick={() => setBaru(true)}>
-          + Task baru
+          <Icon name="plus" />
+          Task baru
         </button>
       </PageHead>
       <div className="content">
@@ -88,7 +96,7 @@ export default function BoardPage() {
         </p>
 
         {!ready ? (
-          <Loading />
+          <Loading kind="board" />
         ) : (
           <div className="board-wrap">
             <div className="board">
@@ -118,7 +126,7 @@ export default function BoardPage() {
                       <span className="cnt">{list.length}</span>
                     </div>
                     {list.length === 0 && (
-                      <div className="col-empty">{s === "blocked" ? "Tidak ada yang tertahan." : "Kosong"}</div>
+                      <div className="col-empty">{KOSONG[s]}</div>
                     )}
                     {list.map((t) => (
                       <Card

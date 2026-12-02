@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { useData } from "@/components/DataProvider";
-import { DivChip, Loading, PageHead, StatusPill } from "@/components/ui";
+import { DivChip, EmptyState, Icon, Loading, PageHead, StatusPill } from "@/components/ui";
 import { hitungCpm, type CpmRow } from "@/lib/cpm";
 import { kodeTask, tanggal } from "@/lib/format";
 import type { Task } from "@/lib/types";
@@ -29,7 +29,7 @@ export default function CriticalPathPage() {
   }, [tasks]);
   const hariKe = (n: number) => new Date(mulai.getTime() + n * 86_400_000).toISOString();
 
-  if (!ready) return <div className="content"><Loading /></div>;
+  if (!ready) return <div className="content"><Loading kind="dashboard" /></div>;
 
   return (
     <>
@@ -42,9 +42,12 @@ export default function CriticalPathPage() {
         </p>
 
         {!hasil.ok && hasil.alasan === "durasi_kosong" && (
-          <section className="panel" style={{ borderTop: "4px solid var(--warn)" }}>
+          <section className="panel tone-top-warn">
             <div className="panel-h">
-              <h3>⚠ Critical path belum bisa dihitung</h3>
+              <h3 className="h-ico">
+                <Icon name="alert" />
+                Critical path belum bisa dihitung
+              </h3>
             </div>
             <p>
               {hasil.taskIds.length} task belum punya estimasi durasi. Angka CPM dari data yang belum lengkap akan
@@ -55,14 +58,17 @@ export default function CriticalPathPage() {
         )}
 
         {!hasil.ok && hasil.alasan === "siklus" && (
-          <section className="panel" style={{ borderTop: "4px solid var(--danger)" }}>
-            <h3>Dependensi melingkar terdeteksi</h3>
+          <section className="panel tone-top-danger">
+            <h3 className="h-ico">
+              <Icon name="alert" />
+              Dependensi melingkar terdeteksi
+            </h3>
             <p>Periksa dependensi task berikut:</p>
             <TaskList ids={hasil.taskIds} />
           </section>
         )}
 
-        {hasil.ok && tasks.length === 0 && <p className="info-box">Belum ada task.</p>}
+        {hasil.ok && tasks.length === 0 && <EmptyState title="Belum ada task">Jalur kritis muncul setelah task punya estimasi durasi dan dependensi.</EmptyState>}
 
         {hasil.ok && tasks.length > 0 && (
           <>
@@ -71,7 +77,7 @@ export default function CriticalPathPage() {
                 <span className="k">Durasi proyek</span>
                 <span className="v">{fmt(hasil.durasiProyek)} hari</span>
                 <span className="s">
-                  {tanggal(mulai.toISOString())} → {tanggal(hariKe(hasil.durasiProyek))}
+                  {tanggal(mulai.toISOString())} – {tanggal(hariKe(hasil.durasiProyek))}
                 </span>
               </div>
               <div className="kpi k-blocked">
@@ -99,8 +105,8 @@ export default function CriticalPathPage() {
                 <div key={i} className="flex flex-wrap items-center gap-1">
                   {j.map((id, k) => (
                     <span key={id} className="flex items-center gap-1">
-                      {k > 0 && <span aria-hidden="true">→</span>}
-                      <Link className="review-tag" style={{ background: "var(--blocked-soft)", color: "var(--blocked-ink)", borderColor: "var(--blocked-line)" }} href={`/tasks/${id}`}>
+                      {k > 0 && <Icon name="arrow-right" size={14} />}
+                      <Link className="review-tag tag-kritis" href={`/tasks/${id}`}>
                         {kodeTask(task(id)!.nomor)} {task(id)!.judul}
                       </Link>
                     </span>
@@ -113,9 +119,9 @@ export default function CriticalPathPage() {
               <div className="panel-h">
                 <h3>Gantt</h3>
                 <div className="legend">
-                  <span><i style={{ background: "var(--blocked)" }} />Kritis</span>
-                  <span><i style={{ background: "var(--progress)" }} />Tidak kritis</span>
-                  <span><i style={{ background: "transparent", border: "1.5px dashed var(--muted)" }} />Slack</span>
+                  <span><i className="lg-kritis" />Kritis</span>
+                  <span><i className="lg-normal" />Tidak kritis</span>
+                  <span><i className="lg-slack" />Slack</span>
                 </div>
               </div>
               <Gantt rows={hasil.rows} durasi={hasil.durasiProyek} task={task} hariKe={hariKe} />
@@ -144,7 +150,7 @@ export default function CriticalPathPage() {
                       const t = task(r.id)!;
                       return (
                         <tr key={r.id} className={r.kritis ? "kritis" : ""}>
-                          <td style={{ minWidth: 240 }}>
+                          <td className="cell-lg">
                             <Link href={`/tasks/${t.id}`} className="hover:underline">
                               <span className="tid">{kodeTask(t.nomor)}</span> <b>{t.judul}</b>
                             </Link>
@@ -161,7 +167,7 @@ export default function CriticalPathPage() {
                           <td className="num">{fmt(r.ls)}</td>
                           <td className="num">{fmt(r.lf)}</td>
                           <td className="num">
-                            <b style={{ color: r.kritis ? "var(--blocked-ink)" : undefined }}>{fmt(r.slack)}</b>
+                            <b className={r.kritis ? "tone-blocked" : undefined}>{fmt(r.slack)}</b>
                           </td>
                         </tr>
                       );
@@ -190,7 +196,7 @@ function TaskList({ ids }: { ids: string[] }) {
               <span className="tid">{kodeTask(t.nomor)}</span> <b>{t.judul}</b>
             </Link>
             <span className="panel-sub">PIC: {profil(t.pic_id)?.nama ?? "—"}</span>
-            <Link className="btn btn-sm" style={{ marginLeft: "auto" }} href={`/tasks/${id}`}>
+            <Link className="btn btn-sm ml-auto" href={`/tasks/${id}`}>
               Isi estimasi
             </Link>
           </li>
@@ -263,9 +269,14 @@ function Gantt({
               )}
               <rect x={LABEL + r.es * DAY} y={y + 6} width={Math.max(2, r.durasi * DAY - 2)} height={18} rx={4} fill={color} opacity={t.status === "done" ? 0.55 : 1} />
               {t.status === "done" && (
-                <text x={LABEL + r.es * DAY + 6} y={y + 19} fontSize={10.5} fill="var(--surface)" fontWeight={700}>
-                  ✓
-                </text>
+                <path
+                  d={`M${LABEL + r.es * DAY + 6} ${y + 15} l3 3 l6 -7`}
+                  fill="none"
+                  stroke="var(--surface)"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               )}
             </g>
           );

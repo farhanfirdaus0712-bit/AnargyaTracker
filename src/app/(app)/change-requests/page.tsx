@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CrFormModal } from "@/components/CrForm";
 import { useData } from "@/components/DataProvider";
-import { CrPill, DivChip, Loading, PageHead } from "@/components/ui";
+import { CrPill, DivChip, EmptyState, Icon, Loading, PageHead } from "@/components/ui";
 import { tanggal } from "@/lib/format";
 import type { StatusCr } from "@/lib/types";
 
@@ -31,7 +31,8 @@ export default function CrListPage() {
     <>
       <PageHead crumb="Change request" title="Perubahan desain">
         <button className="btn btn-primary" onClick={() => setBaru(true)}>
-          + Ajukan CR
+          <Icon name="plus" />
+          Ajukan CR
         </button>
       </PageHead>
       <div className="content">
@@ -52,9 +53,9 @@ export default function CrListPage() {
         </div>
 
         {!ready ? (
-          <Loading />
+          <Loading kind="list" />
         ) : list.length === 0 ? (
-          <p className="info-box">Tidak ada CR untuk filter ini.</p>
+          <EmptyState title="Tidak ada CR untuk filter ini">Coba filter lain, atau ajukan CR bila ada perubahan desain yang perlu diketahui divisi lain.</EmptyState>
         ) : (
           <div className="cr-list">
             {list.map((c) => {
@@ -64,7 +65,7 @@ export default function CrListPage() {
                 <Link key={c.id} href={`/change-requests/${c.id}`} className={`cr-row${unread.has(c.id) ? " unread" : ""}`}>
                   <div className="flex flex-col gap-1">
                     <span className="cr-code">{c.nomor_revisi}</span>
-                    {berlaku.has(c.id) && <span className="panel-sub" style={{ color: "var(--done)", fontWeight: 700 }}>✓ Revisi berlaku</span>}
+                    {berlaku.has(c.id) && <span className="cr-flag tone-done"><Icon name="check" size={13} />Revisi berlaku</span>}
                   </div>
                   <div className="min-w-0">
                     <div className="cr-title">
@@ -86,7 +87,7 @@ export default function CrListPage() {
                   <div className="flex flex-col gap-1 items-start">
                     <CrPill s={c.status} />
                     <span className="cr-sub">{reads} sudah membaca</span>
-                    {unread.has(c.id) && <span className="cr-sub" style={{ color: "var(--blocked-ink)", fontWeight: 700 }}>● Belum Anda baca</span>}
+                    {unread.has(c.id) && <span className="cr-flag tone-blocked"><Icon name="dot" size={13} />Belum Anda baca</span>}
                   </div>
                 </Link>
               );
